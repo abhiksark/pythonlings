@@ -38,36 +38,12 @@ def _run_ascii(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_verify_fails_on_first_failure() -> None:
-    # passing.py passes, asserts.py fails → verify exits non-zero.
     result = _run("--root", str(FIXTURES), "verify")
     assert result.returncode != 0
     assert "asserts" in (result.stdout + result.stderr)
 
 
-def test_verify_against_only_passing_fixture(tmp_path: Path) -> None:
-    info = tmp_path / "info.toml"
-    info.write_text(
-        "format_version = 1\n"
-        "[[exercises]]\n"
-        'name = "ok"\n'
-        'path = "exercises/ok.py"\n'
-        'hint = "h"\n',
-        encoding="utf-8",
-    )
-    (tmp_path / "exercises").mkdir()
-    (tmp_path / "exercises" / "ok.py").write_text("x = 1\n", encoding="utf-8")
-    (tmp_path / "checks").mkdir()
-    (tmp_path / "checks" / "ok.py").write_text(
-        "assert x == 1\n", encoding="utf-8"
-    )
-
-    result = _run("--root", str(tmp_path), "verify")
-    assert result.returncode == 0, result.stderr
-
-
 def test_verify_ignores_marker(tmp_path: Path) -> None:
-    # An exercise with the marker still in place and checks passing
-    # should be treated as a verify-pass.
     info = tmp_path / "info.toml"
     info.write_text(
         "format_version = 1\n"

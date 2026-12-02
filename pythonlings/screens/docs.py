@@ -102,7 +102,7 @@ def _display_reference(text: str) -> str:
 
     if lines and lines[0].startswith("This local reference is generated"):
         lines = lines[1:]
-    return "\n".join(_drop_leading_blanks(lines)).strip()
+    return "\n".join(lines).strip()
 
 
 def _drop_leading_blanks(lines: list[str]) -> list[str]:

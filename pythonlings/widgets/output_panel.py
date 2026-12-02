@@ -40,11 +40,7 @@ class OutputPanel(Vertical):
         self, exercise: Exercise, completed: int = 0, total: int = 0
     ) -> None:
         self.remove_class("passed", "failed", "pending")
-        self._render_header(exercise, completed, total)
-        self.query_one("#goal", Static).update(
-            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
-        )
-        self._render_docs(exercise)
+        self._render_exercise(exercise, completed, total)
         self.query_one("#status", Static).update(
             "[bold blue]Running checks...[/bold blue]"
         )
@@ -63,11 +59,7 @@ class OutputPanel(Vertical):
         auto_advance_seconds: float | None = None,
     ) -> None:
         """Render a finished check run: failure, pending marker, or complete."""
-        self._render_header(exercise, completed, total)
-        self.query_one("#goal", Static).update(
-            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
-        )
-        self._render_docs(exercise)
+        self._render_exercise(exercise, completed, total)
         details = (result.stderr or result.stdout).rstrip()
         self.query_one("#details", Static).update(
             f"[bold]Details[/bold]\n{details}" if details else ""
@@ -149,7 +141,7 @@ class OutputPanel(Vertical):
         self.query_one("#next-step", Static).update("")
         self.query_one("#details", Static).update("")
 
-    def _render_header(
+    def _render_exercise(
         self, exercise: Exercise, completed: int = 0, total: int = 0
     ) -> None:
         header = self.query_one("#output-header", Static)
@@ -161,6 +153,10 @@ class OutputPanel(Vertical):
             f"[dim]{self._display_path(exercise)}[/dim]\n"
             f"{_INSTRUCTION}"
         )
+        self.query_one("#goal", Static).update(
+            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
+        )
+        self._render_docs(exercise)
 
     def _goal_from(self, exercise: Exercise) -> str:
         try:

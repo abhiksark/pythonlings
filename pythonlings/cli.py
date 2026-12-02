@@ -152,11 +152,11 @@ def _display_path(path: Path) -> str:
 
 def _resolve_topic(manifest, topic: str):
     """Return the topic name if valid, else write an error and return None."""
-    if topic in manifest.topics():
+    topics = manifest.topics()
+    if topic in topics:
         return topic
     sys.stderr.write(
-        f"pythonlings: no topic named {topic!r}. "
-        f"Topics: {', '.join(manifest.topics())}\n"
+        f"pythonlings: no topic named {topic!r}. Topics: {', '.join(topics)}\n"
     )
     return None
 
@@ -218,8 +218,8 @@ def _cmd_verify(root: Path, topic: str | None) -> int:
 
 def _cmd_list(root: Path, topic: str | None) -> int:
     from pythonlings.core.manifest import load as load_manifest
+    from pythonlings.core.state import completed_count, next_pending
     from pythonlings.core.state import load as load_state
-    from pythonlings.core.state import next_pending
 
     manifest = load_manifest(root)
     state = load_state(root)
@@ -227,7 +227,7 @@ def _cmd_list(root: Path, topic: str | None) -> int:
     if topic is None:
         for name in manifest.topics():
             exs = manifest.exercises_in(name)
-            done = sum(1 for ex in exs if ex.name in state.completed)
+            done = completed_count((ex.name for ex in exs), state.completed)
             mark = (
                 _symbol(sys.stdout, "✓")
                 if done == len(exs)
@@ -444,9 +444,7 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_list(root, args.topic)
         if args.command == "hint":
             return _cmd_hint(root, args.name)
-        if args.command == "run":
-            return _cmd_run(root, args.name)
-        if args.command == "dry-run":
+        if args.command in {"run", "dry-run"}:
             return _cmd_run(root, args.name)
         if args.command in {"solution", "sol"}:
             return _cmd_solution(root, args.name)
@@ -470,11 +468,9 @@ def main(argv: list[str] | None = None) -> int:
                 force_picker=args.command == "topics",
             )
 
-        # Other subcommands wired in later tasks.
         sys.stderr.write(f"pythonlings: '{args.command}' not implemented yet\n")
         return 1
     except Exception as e:
-        # Manifest errors and other startup failures use exit code 2.
         from pythonlings.core.manifest import ManifestError
 
         if isinstance(e, ManifestError):

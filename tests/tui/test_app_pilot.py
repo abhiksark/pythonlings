@@ -424,7 +424,6 @@ async def test_instant_advance_updates_resume_to_next_exercise(
 
 @pytest.mark.asyncio
 async def test_marker_pass_schedules_auto_advance(tmp_path: Path) -> None:
-    """Checks passing with the marker still present starts the countdown."""
     work = _work_copy(tmp_path)
     app = PythonlingsApp(root=work, start_topic="alpha")
     async with app.run_test() as pilot:
@@ -447,7 +446,6 @@ async def test_marker_pass_schedules_auto_advance(tmp_path: Path) -> None:
 async def test_auto_advance_countdown_ticks_down_each_second(
     tmp_path: Path,
 ) -> None:
-    """Each tick decrements the countdown and updates the panel text."""
     work = _work_copy(tmp_path)
     app = PythonlingsApp(root=work, start_topic="alpha")
     async with app.run_test() as pilot:
@@ -483,7 +481,6 @@ async def test_auto_advance_countdown_ticks_down_each_second(
 async def test_auto_advance_fires_strips_marker_and_advances(
     tmp_path: Path,
 ) -> None:
-    """When the countdown fires, the marker is stripped on disk and advances."""
     work = _work_copy(tmp_path)
     app = PythonlingsApp(root=work, start_topic="alpha")
     async with app.run_test() as pilot:
@@ -508,7 +505,6 @@ async def test_auto_advance_fires_strips_marker_and_advances(
 async def test_editing_during_countdown_cancels_auto_advance(
     tmp_path: Path,
 ) -> None:
-    """Resuming an edit mid-countdown cancels the auto-advance timer."""
     work = _work_copy(tmp_path)
     app = PythonlingsApp(root=work, start_topic="alpha")
     async with app.run_test() as pilot:
@@ -768,7 +764,6 @@ async def test_solving_a_topic_marks_progress(tmp_path: Path) -> None:
         await _settle(pilot)
         track = app.screen
         assert isinstance(track, TrackScreen)
-        # beta has one exercise, b1; solve it.
         track.query_one("#code", TextArea).text = "z = 3\n"
         track._flush_and_run()
         await _settle(pilot)
@@ -794,5 +789,4 @@ async def test_picker_refreshes_progress_after_returning(
         rendered = " ".join(
             str(row.content) for row in app.screen.query(".topic-row").results()
         )
-        # beta's one exercise is now done -> "1/1" must appear.
         assert "1/1" in rendered

@@ -55,7 +55,6 @@ def test_syntax_error_fails() -> None:
 
 
 def test_failing_check_fails_a_clean_exercise(tmp_path: Path) -> None:
-    # The exercise runs fine on its own; the hidden check is what fails.
     ex = _tmp_ex(tmp_path, "x = 1\n", "assert x == 2, 'x should be 2'\n")
     result = run(ex)
     assert result.passed is False
@@ -63,7 +62,6 @@ def test_failing_check_fails_a_clean_exercise(tmp_path: Path) -> None:
 
 
 def test_pending_marker_blocks_pass(tmp_path: Path) -> None:
-    # Exit code 0 but the marker is in the exercise file → not passed.
     ex = _tmp_ex(tmp_path, "# I AM NOT DONE\n", "assert True\n")
     result = run(ex)
     assert result.exit_code == 0

@@ -130,7 +130,6 @@ def test_load_rejects_missing_check_file(tmp_path: Path) -> None:
     )
     (tmp_path / "exercises").mkdir()
     (tmp_path / "exercises" / "a.py").write_text("", encoding="utf-8")
-    # No checks/a.py created.
     with pytest.raises(ManifestError, match="check file"):
         load(tmp_path)
 
@@ -162,8 +161,6 @@ def test_manifest_by_name_and_index_of() -> None:
 
 def test_topics_in_first_appearance_order() -> None:
     manifest = load(FIXTURES)
-    # tiny_curriculum's exercises all live directly under exercises/,
-    # so they share the single topic "exercises".
     assert manifest.topics() == ["exercises"]
 
 

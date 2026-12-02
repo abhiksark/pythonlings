@@ -86,7 +86,6 @@ class TrackScreen(Screen[None]):
         self._advance_text = ""
         self._persisted_text = ""
         self._run_id = 0
-        self._failure_counts: dict[str, int] = {}
         self.current: str | None = None
 
     def compose(self) -> ComposeResult:
@@ -113,23 +112,24 @@ class TrackScreen(Screen[None]):
         self._run_current()
         self.query_one(EditorPane).focus_editor()
 
-    # --- helpers ---------------------------------------------------------
-
     def _exercises(self) -> list[Exercise]:
         return self.app.manifest.exercises_in(self.topic)
 
     def _initial_exercise(self) -> str | None:
-        names = {ex.name for ex in self._exercises()}
+        exercises = self._exercises()
+        names = {ex.name for ex in exercises}
         if (
             self._start_exercise in names
             and self._start_exercise not in self.app.state.completed
         ):
             return self._start_exercise
-        return next_pending(self._exercises(), self.app.state.completed)
+        return next_pending(exercises, self.app.state.completed)
 
     def _render_state(self) -> None:
         exs = self._exercises()
-        done = sum(1 for ex in exs if ex.name in self.app.state.completed)
+        done = completed_count(
+            (ex.name for ex in exs), self.app.state.completed
+        )
         all_exercises = self.app.manifest.exercises
         overall_done = completed_count(
             (ex.name for ex in all_exercises), self.app.state.completed
@@ -143,7 +143,9 @@ class TrackScreen(Screen[None]):
 
     def _progress_counts(self) -> tuple[int, int]:
         exs = self._exercises()
-        done = sum(1 for ex in exs if ex.name in self.app.state.completed)
+        done = completed_count(
+            (ex.name for ex in exs), self.app.state.completed
+        )
         return done, len(exs)
 
     def _exercise(self, name: str) -> Exercise:
@@ -164,14 +166,11 @@ class TrackScreen(Screen[None]):
         pane = self.query_one(EditorPane)
         pane.load_exercise(self._exercise(self.current))
         self._persisted_text = pane.text
-        self._failure_counts[self.current] = 0
         self._record_resume(self.current)
 
     def _record_resume(self, exercise: str | None) -> None:
         self.app.state.record_resume(self.topic, exercise)
         save_state(self.app.root, self.app.state)
-
-    # --- auto-save / run loop -------------------------------------------
 
     def on_text_area_changed(self, event: TextArea.Changed) -> None:
         """Restart the save/run debounce timer on each real editor edit."""
@@ -228,19 +227,13 @@ class TrackScreen(Screen[None]):
     ) -> None:
         """Render a check result and advance once it's fully passed."""
         if not self.is_attached:
-            return  # the track screen was popped while a run was in flight
+            return
         if (
             exercise.name != self.current
             or run_id != self._run_id
             or self.query_one(EditorPane).text != checked_text
         ):
             return
-        if result.exit_code != 0 or result.timed_out:
-            self._failure_counts[exercise.name] = (
-                self._failure_counts.get(exercise.name, 0) + 1
-            )
-        else:
-            self._failure_counts[exercise.name] = 0
         checks_ok = result.exit_code == 0 and not result.timed_out
         auto_advance = (
             checks_ok and exercise.strip_marker(checked_text) != checked_text
@@ -249,7 +242,7 @@ class TrackScreen(Screen[None]):
         self.query_one(OutputPanel).render_result(
             exercise,
             result,
-            failures=self._failure_counts.get(exercise.name, 0),
+            failures=0 if checks_ok else 1,
             completed=completed,
             total=total,
             auto_advance_seconds=_AUTO_ADVANCE_SECONDS
@@ -318,7 +311,7 @@ class TrackScreen(Screen[None]):
             return
         pane = self.query_one(EditorPane)
         if pane.text != checked_text:
-            return  # the learner resumed editing; let the normal loop take over
+            return
         stripped = exercise.strip_marker(checked_text)
         if stripped == checked_text:
             return
@@ -326,8 +319,6 @@ class TrackScreen(Screen[None]):
         pane.set_text(stripped)
         exercise.path.write_text(stripped, encoding="utf-8")
         self._run_current()
-
-    # --- actions ---------------------------------------------------------
 
     def action_toggle_hint(self) -> None:
         if self.current is None:
