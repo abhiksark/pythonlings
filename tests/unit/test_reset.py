@@ -63,3 +63,22 @@ def test_restore_raises_when_no_snapshot(tmp_path: Path) -> None:
     ex = _ex(tmp_path, "no snapshot taken\n")
     with pytest.raises(ResetError, match="snapshot"):
         restore(tmp_path, ex)
+
+
+def test_restore_preserves_edits_if_replacement_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ex = _ex(tmp_path, "learner edits\n")
+    snap = original_path(tmp_path, ex)
+    snap.parent.mkdir(parents=True, exist_ok=True)
+    snap.write_text("pristine\n", encoding="utf-8")
+
+    def deny_replace(self: Path, target: Path) -> None:
+        raise PermissionError("exercise file is locked")
+
+    monkeypatch.setattr(Path, "replace", deny_replace)
+    with pytest.raises(ResetError, match="exercise file is locked"):
+        restore(tmp_path, ex)
+
+    assert ex.path.read_text(encoding="utf-8") == "learner edits\n"
+    assert set(ex.path.parent.iterdir()) == {ex.path}
