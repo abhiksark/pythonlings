@@ -1,4 +1,6 @@
 # tests/tui/test_app_pilot.py
+from __future__ import annotations
+
 import asyncio
 import shutil
 import threading
@@ -11,6 +13,7 @@ from textual.worker import WorkerCancelled
 
 from pythonlings.app import PythonlingsApp
 from pythonlings.core.exercise import RunResult
+from pythonlings.core.reset import snapshot
 from pythonlings.core.state import State
 from pythonlings.core.state import save as save_state
 from pythonlings.screens import track as track_module
@@ -220,6 +223,165 @@ async def test_f4_returns_to_picker(tmp_path: Path) -> None:
         await pilot.press("f4")
         await pilot.pause()
         assert isinstance(app.screen, TopicPickerScreen)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key", ["y", "n", "escape"])
+async def test_reset_waits_for_confirmation(tmp_path: Path, key: str) -> None:
+    work = _work_copy(tmp_path)
+    app = PythonlingsApp(root=work)
+    exercise = app.manifest.by_name("a1")
+    pristine = exercise.path.read_text(encoding="utf-8")
+    snapshot(work, exercise)
+    modified = "# I AM NOT DONE\nx = 2\n"
+    exercise.path.write_text(modified, encoding="utf-8")
+
+    async with app.run_test(size=(40, 15)) as pilot:
+        await _settle(pilot)
+        track = app.screen
+        state_path = work / ".pythonlings" / "state.json"
+        state_before = state_path.read_bytes()
+
+        await pilot.press("f2", "f2", "enter", "x")
+        assert app.screen is not track
+        assert exercise.path.read_text(encoding="utf-8") == modified
+        assert state_path.read_bytes() == state_before
+
+        await pilot.press(key)
+        await _settle(pilot)
+        assert app.screen is track
+        assert app.focused is track.query_one("#code", TextArea)
+        expected = pristine if key == "y" else modified
+        assert app.focused.text == expected
+        assert exercise.path.read_text(encoding="utf-8") == expected
+        assert state_path.read_bytes() == state_before
+        assert app.return_code is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key", ["y", "n"])
+async def test_reset_prompt_holds_a_queued_editor_save(
+    tmp_path: Path, key: str
+) -> None:
+    app = PythonlingsApp(root=_work_copy(tmp_path))
+    exercise = app.manifest.by_name("a1")
+    original = exercise.path.read_text(encoding="utf-8")
+    edited = "# I AM NOT DONE\nx = 2\n"
+    snapshot(app.root, exercise)
+
+    async with app.run_test() as pilot:
+        await _settle(pilot)
+        track = app.screen
+        editor = track.query_one("#code", TextArea)
+        editor.text = edited
+        track.action_reset()
+        await pilot.pause(0.8)
+        assert app.screen is not track
+        assert exercise.path.read_text(encoding="utf-8") == original
+
+        await pilot.press(key)
+        await pilot.pause(0.8)
+        assert app.screen is track
+        expected = original if key == "y" else edited
+        assert exercise.path.read_text(encoding="utf-8") == expected
+        assert editor.text == expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("broken_snapshot", "message"),
+    [(None, "no snapshot"), (b"\xff", "not valid UTF-8")],
+)
+async def test_reset_failure_preserves_exercise(
+    tmp_path: Path, broken_snapshot: bytes | None, message: str
+) -> None:
+    work = _work_copy(tmp_path)
+    app = PythonlingsApp(root=work)
+    exercise = app.manifest.by_name("a1")
+    original = exercise.path.read_bytes()
+    if broken_snapshot is not None:
+        snapshot(work, exercise)
+        (work / ".pythonlings" / "originals" / "alpha" / "a1.py").write_bytes(
+            broken_snapshot
+        )
+
+    async with app.run_test(notifications=True) as pilot:
+        await _settle(pilot)
+        track = app.screen
+        await pilot.press("f2", "y")
+        await pilot.pause()
+        assert app.screen is track
+        assert exercise.path.read_bytes() == original
+        assert message in str(track.query_one("Toast.-error", Static).render())
+        assert app.return_code is None
+
+
+@pytest.mark.asyncio
+async def test_reset_prompt_holds_an_in_flight_completion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started, release = threading.Event(), threading.Event()
+
+    def delayed_run(exercise):
+        if exercise.name == "a1":
+            started.set()
+            assert release.wait(timeout=5)
+            return RunResult(True, 0, "ok", "", 0.1, False)
+        return RunResult(False, 1, "", "", 0.1, False)
+
+    app = PythonlingsApp(root=_work_copy(tmp_path))
+    async with app.run_test() as pilot:
+        await _settle(pilot)
+        track = app.screen
+        monkeypatch.setattr(track_module, "run_exercise", delayed_run)
+        track.query_one("#code", TextArea).text = "x = 1\n"
+        track._flush_and_run()
+        try:
+            assert await asyncio.to_thread(started.wait, 5)
+            await pilot.press("f2")
+        finally:
+            release.set()
+        await _settle(pilot)
+        assert app.screen is not track
+        assert track.current == "a1"
+        assert "a1" not in app.state.completed
+
+        await pilot.press("escape")
+        await _settle(pilot)
+        assert app.screen is track
+        assert track.current == "a2"
+        assert "a1" in app.state.completed
+
+
+@pytest.mark.asyncio
+async def test_reset_prompt_pauses_the_auto_advance_countdown(
+    tmp_path: Path,
+) -> None:
+    app = PythonlingsApp(root=_work_copy(tmp_path))
+    exercise = app.manifest.by_name("a1")
+    snapshot(app.root, exercise)
+
+    async with app.run_test() as pilot:
+        await _settle(pilot)
+        track = app.screen
+        checked = "# I AM NOT DONE\nx = 1\n"
+        track.query_one("#code", TextArea).text = checked
+        track._flush_and_run()
+        await _settle(pilot)
+        await pilot.press("f2")
+        remaining = track._advance_remaining
+        assert remaining > 0
+        for _ in range(remaining):
+            track._tick_advance()
+        assert track._advance_remaining == remaining
+        assert exercise.path.read_text(encoding="utf-8") == checked
+
+        await pilot.press("y")
+        await _settle(pilot)
+        assert app.screen is track
+        assert track._advance_timer is None
+        assert track.current == "a1"
+        assert "a1" not in app.state.completed
 
 
 @pytest.mark.asyncio

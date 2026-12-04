@@ -1,6 +1,7 @@
 # pythonlings/screens/track.py
 from __future__ import annotations
 
+from rich.markup import escape
 from textual import events
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -10,9 +11,11 @@ from textual.timer import Timer
 from textual.widgets import Footer, Header, TextArea
 
 from pythonlings.core.exercise import Exercise, RunResult
+from pythonlings.core.reset import ResetError, restore
 from pythonlings.core.runner import run as run_exercise
 from pythonlings.core.state import completed_count, next_pending
 from pythonlings.core.state import save as save_state
+from pythonlings.screens.reset import ResetConfirmScreen
 from pythonlings.widgets.editor_pane import EditorPane
 from pythonlings.widgets.exercise_tree import ExerciseTree
 from pythonlings.widgets.output_panel import OutputPanel
@@ -87,6 +90,10 @@ class TrackScreen(Screen[None]):
         self._persisted_text = ""
         self._run_id = 0
         self._failure_counts: dict[str, int] = {}
+        self._confirming_reset = False
+        self._deferred_result: tuple[Exercise, RunResult, str, int] | None = (
+            None
+        )
         self.current: str | None = None
 
     def compose(self) -> ComposeResult:
@@ -183,7 +190,9 @@ class TrackScreen(Screen[None]):
         if self._save_timer is not None:
             self._save_timer.stop()
         self._save_timer = self.set_timer(
-            _DEBOUNCE_SECONDS, self._flush_and_run
+            _DEBOUNCE_SECONDS,
+            self._flush_and_run,
+            pause=self._confirming_reset,
         )
 
     def _flush_and_run(self) -> None:
@@ -234,6 +243,9 @@ class TrackScreen(Screen[None]):
             or run_id != self._run_id
             or self.query_one(EditorPane).text != checked_text
         ):
+            return
+        if self._confirming_reset:
+            self._deferred_result = (exercise, result, checked_text, run_id)
             return
         if result.exit_code != 0 or result.timed_out:
             self._failure_counts[exercise.name] = (
@@ -300,6 +312,8 @@ class TrackScreen(Screen[None]):
 
     def _tick_advance(self) -> None:
         """Decrement the countdown each second, firing the advance at zero."""
+        if self._confirming_reset:
+            return
         self._advance_remaining -= 1
         exercise, checked_text = self._advance_exercise, self._advance_text
         if self._advance_remaining <= 0:
@@ -337,16 +351,37 @@ class TrackScreen(Screen[None]):
         )
 
     def action_reset(self) -> None:
-        from pythonlings.core.reset import restore
-
         if self.current is None:
             return
+        # Keep queued edits and checks from changing the exercise mid-prompt.
+        self._confirming_reset = True
         if self._save_timer is not None:
-            self._save_timer.stop()
-            self._save_timer = None
-        restore(self.app.root, self._exercise(self.current))
-        self._load_current()
-        self._run_current()
+            self._save_timer.pause()
+        self.app.push_screen(
+            ResetConfirmScreen(self.current), self._finish_reset
+        )
+
+    def _finish_reset(self, confirmed: bool | None) -> None:
+        self._confirming_reset = False
+        deferred, self._deferred_result = self._deferred_result, None
+        if confirmed and self.current is not None:
+            try:
+                restore(self.app.root, self._exercise(self.current))
+            except ResetError as exc:
+                self.notify(
+                    escape(str(exc)),
+                    title="Reset failed",
+                    severity="error",
+                    timeout=8,
+                )
+            else:
+                self._load_current()
+                self._run_current()
+                return
+        if self._save_timer is not None:
+            self._save_timer.resume()
+        if deferred is not None:
+            self._apply_result(*deferred)
 
     def action_toggle_list(self) -> None:
         tree = self.query_one(ExerciseTree)
