@@ -54,6 +54,24 @@ def test_restore_raises_when_no_snapshot(tmp_path: Path) -> None:
         restore(tmp_path, ex)
 
 
+def test_restore_preserves_edits_if_replacement_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ex = _ex(tmp_path, "pristine\n")
+    snapshot(tmp_path, ex)
+    ex.path.write_text("learner edits\n", encoding="utf-8")
+
+    def deny_replace(self: Path, target: Path) -> None:
+        raise PermissionError("exercise file is locked")
+
+    monkeypatch.setattr(Path, "replace", deny_replace)
+    with pytest.raises(ResetError, match="exercise file is locked"):
+        restore(tmp_path, ex)
+
+    assert ex.path.read_text(encoding="utf-8") == "learner edits\n"
+    assert set(tmp_path.iterdir()) == {ex.path, tmp_path / ".pythonlings"}
+
+
 def test_snapshot_keys_on_exercise_name_not_filename(tmp_path: Path) -> None:
     # Two exercises with the same filename in different topic subdirs must
     # snapshot to distinct files (regression: previously keyed on
