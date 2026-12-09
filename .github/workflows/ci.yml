@@ -35,7 +35,14 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        exclude:
+          # ponytail: setup-python ships no 3.9 build for Ubuntu 26.04, so 3.9
+          # runs on 24.04 below. Drop both when the 3.9 floor is raised.
+          - os: ubuntu-latest
+            python-version: "3.9"
         include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
           # Windows and macOS at the supported floor and ceiling. Console
           # encoding and path handling are where they diverge from Linux, and
           # both sit on the CLI's hot path -- a check prints "<name> ✓", so the
