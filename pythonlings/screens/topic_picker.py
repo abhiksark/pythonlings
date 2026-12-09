@@ -7,6 +7,7 @@ from textual.containers import VerticalScroll
 from textual.screen import Screen
 from textual.widgets import Footer, Header, ListItem, ListView, Static
 
+from pythonlings.core.state import completed_count
 from pythonlings.core.state import save as save_state
 
 
@@ -37,13 +38,11 @@ class TopicPickerScreen(Screen[None]):
         listview.clear()
         self.query_one("#topic-banner", Static).update(self._banner_text())
         manifest = self.app.manifest
-        completed = self.app.state.completed
         selected_index = 0
         preferred = self._preferred_topic()
         for topic_index, topic in enumerate(manifest.topics()):
-            exs = manifest.exercises_in(topic)
-            done = sum(1 for ex in exs if ex.name in completed)
-            if done == len(exs):
+            done, total = self._topic_progress(topic)
+            if done == total:
                 mark = "✓"
                 status = "Done"
             elif done:
@@ -52,7 +51,7 @@ class TopicPickerScreen(Screen[None]):
             else:
                 mark = " "
                 status = "Start"
-            label = f"{mark}  {topic:<18} {done}/{len(exs):<5} {status}"
+            label = f"{mark}  {topic:<18} {done}/{total:<5} {status}"
             listview.append(
                 ListItem(Static(label, classes="topic-row"), name=topic)
             )
@@ -64,7 +63,9 @@ class TopicPickerScreen(Screen[None]):
 
     def _topic_progress(self, topic: str) -> tuple[int, int]:
         exs = self.app.manifest.exercises_in(topic)
-        done = sum(1 for ex in exs if ex.name in self.app.state.completed)
+        done = completed_count(
+            (ex.name for ex in exs), self.app.state.completed
+        )
         return done, len(exs)
 
     def _first_incomplete_topic(self) -> str | None:
@@ -76,15 +77,12 @@ class TopicPickerScreen(Screen[None]):
 
     def _preferred_topic(self) -> str | None:
         topic = self.app.state.last_topic
-        if topic in self.app.manifest.topics():
+        topics = self.app.manifest.topics()
+        if topic in topics:
             done, total = self._topic_progress(topic)
             if done < total:
                 return topic
-        return self._first_incomplete_topic() or (
-            self.app.manifest.topics()[0]
-            if self.app.manifest.topics()
-            else None
-        )
+        return self._first_incomplete_topic() or (topics[0] if topics else None)
 
     def _banner_text(self) -> str:
         first = self._first_incomplete_topic()

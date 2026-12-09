@@ -122,6 +122,5 @@ def run_verify(
 ) -> RunResult:
     """Run an exercise ignoring its marker (CI / curriculum-author mode)."""
     result = run(exercise, timeout_s=timeout_s)
-    # `verify` cares only about exit code, ignoring the marker check.
     result.passed = result.exit_code == 0 and not result.timed_out
     return result

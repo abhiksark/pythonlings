@@ -17,8 +17,9 @@ def _run(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_run_passing_exercise_exits_zero() -> None:
-    result = _run("--root", str(FIXTURES), "run", "passing")
+@pytest.mark.parametrize("command", ["run", "dry-run"])
+def test_run_passing_exercise_exits_zero(command: str) -> None:
+    result = _run("--root", str(FIXTURES), command, "passing")
     assert result.returncode == 0
     assert "passing" in result.stdout
 
@@ -31,7 +32,6 @@ def test_run_failing_exercise_exits_nonzero() -> None:
 
 def test_run_pending_marker_shows_nudge() -> None:
     result = _run("--root", str(FIXTURES), "run", "pending")
-    # exit 0 from the script but the marker blocks pass.
     assert result.returncode != 0
     assert "I AM NOT DONE" in (result.stdout + result.stderr)
 

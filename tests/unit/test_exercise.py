@@ -31,14 +31,12 @@ def test_is_pending_false_when_marker_removed(tmp_path: Path) -> None:
 
 
 def test_is_pending_marker_inside_string_still_counts(tmp_path: Path) -> None:
-    # Substring search is intentional — keep it simple, matches rustlings.
     file = tmp_path / "ex.py"
     file.write_text('s = "# I AM NOT DONE"\n', encoding="utf-8")
     assert _ex(file).is_pending() is True
 
 
 def test_strip_marker_removes_marker_line(tmp_path: Path) -> None:
-    """strip_marker deletes the marker line and keeps the rest intact."""
     ex = _ex(tmp_path / "ex.py")
     stripped = ex.strip_marker("# I AM NOT DONE\nx = 1\n")
     assert stripped == "x = 1\n"
@@ -47,14 +45,12 @@ def test_strip_marker_removes_marker_line(tmp_path: Path) -> None:
 def test_strip_marker_leaves_marker_inside_string_untouched(
     tmp_path: Path,
 ) -> None:
-    """A marker embedded in a string literal is not a real marker line."""
     ex = _ex(tmp_path / "ex.py")
     text = 's = "# I AM NOT DONE"\n'
     assert ex.strip_marker(text) == text
 
 
 def test_strip_marker_noop_when_marker_absent(tmp_path: Path) -> None:
-    """Stripping text with no marker line returns it unchanged."""
     ex = _ex(tmp_path / "ex.py")
     text = "x = 1\n"
     assert ex.strip_marker(text) == text

@@ -45,11 +45,7 @@ class Manifest:
 
     def topics(self) -> list[str]:
         """Topic names in first-appearance order."""
-        ordered: list[str] = []
-        for ex in self.exercises:
-            if ex.topic not in ordered:
-                ordered.append(ex.topic)
-        return ordered
+        return list(dict.fromkeys(ex.topic for ex in self.exercises))
 
     def exercises_in(self, topic: str) -> list[Exercise]:
         """Exercises belonging to one topic, in curriculum order."""
@@ -162,7 +158,6 @@ def load(root: Path) -> Manifest:
         if not abs_path.is_file():
             raise ManifestError(f"exercise path is not a file: {rel_path}")
 
-        # Derive the check path: exercises/<...> mirrors to checks/<...>.
         check_rel = Path("checks", *rel_path.parts[1:])
         check_abs = root / check_rel
         resolved_check_abs = _resolve_path(

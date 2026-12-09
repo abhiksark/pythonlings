@@ -1,15 +1,33 @@
 # tests/integration/test_cli_cold_start.py
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-FIXTURES = Path(__file__).parent.parent / "fixtures" / "tiny_curriculum"
+import pytest
+
+FIXTURES = Path(__file__).parent.parent / "fixtures" / "passing_curriculum"
 
 
-def _cold_start_ms(*args: str) -> str:
-    # Run the subprocess with `-X importtime` and grep for textual.
-    # We don't measure wall-clock for the test (CI flake); we assert that
-    # textual was never imported in the subcommand path.
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("hint", "passing1"),
+        ("list",),
+        ("verify",),
+        ("run", "passing1"),
+        ("reset", "passing1", "--yes"),
+    ],
+)
+def test_one_shot_command_does_not_import_textual(
+    tmp_path: Path, args: tuple[str, ...]
+) -> None:
+    root = tmp_path / "workspace"
+    shutil.copytree(
+        FIXTURES, root, ignore=shutil.ignore_patterns(".pythonlings")
+    )
+    shutil.copytree(root / "exercises", root / ".pythonlings" / "originals")
+
     proc = subprocess.run(
         [
             sys.executable,
@@ -18,37 +36,20 @@ def _cold_start_ms(*args: str) -> str:
             "-m",
             "pythonlings",
             "--root",
-            str(FIXTURES),
+            str(root),
             *args,
         ],
         capture_output=True,
         text=True,
     )
-    return proc.stderr  # importtime output goes to stderr
-
-
-def test_hint_does_not_import_textual() -> None:
-    out = _cold_start_ms("hint", "passing")
-    assert "import 'textual'" not in out, (
-        f"textual loaded for `pythonlings hint`:\n{out}"
-    )
-
-
-def test_list_does_not_import_textual() -> None:
-    out = _cold_start_ms("list")
-    assert "import 'textual'" not in out
-
-
-def test_verify_does_not_import_textual() -> None:
-    out = _cold_start_ms("verify")
-    assert "import 'textual'" not in out
-
-
-def test_run_does_not_import_textual() -> None:
-    out = _cold_start_ms("run", "passing")
-    assert "import 'textual'" not in out
-
-
-def test_reset_does_not_import_textual() -> None:
-    out = _cold_start_ms("reset", "passing", "--yes")
-    assert "import 'textual'" not in out
+    assert proc.returncode == 0, proc.stderr
+    imported_modules = {
+        line.rsplit("|", 1)[-1].strip()
+        for line in proc.stderr.splitlines()
+        if line.startswith("import time:")
+    }
+    assert "pythonlings.cli" in imported_modules, proc.stderr
+    assert not any(
+        module == "textual" or module.startswith("textual.")
+        for module in imported_modules
+    ), proc.stderr

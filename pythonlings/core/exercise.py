@@ -26,6 +26,8 @@ class Exercise:
 
     def strip_marker(self, text: str) -> str:
         """Remove standalone marker comments while preserving program text."""
+        if self.DONE_MARKER not in text:
+            return text
         # Token rows count newlines, not Unicode separators inside strings.
         lines = io.StringIO(text).readlines()
         try:
