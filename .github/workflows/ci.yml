@@ -36,7 +36,7 @@ jobs:
         os: [ubuntu-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
         exclude:
-          # ponytail: setup-python ships no 3.9 build for Ubuntu 26.04, so 3.9
+          # setup-python ships no 3.9 build for Ubuntu 26.04, so 3.9
           # runs on 24.04 below. Drop both when the 3.9 floor is raised.
           - os: ubuntu-latest
             python-version: "3.9"
