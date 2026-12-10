@@ -92,7 +92,7 @@ class OutputPanel(Vertical):
             next_step = (
                 self._advance_message(auto_advance_seconds)
                 if auto_advance_seconds
-                else "Remove the # I AM NOT DONE line to advance."
+                else f"Remove the {Exercise.DONE_MARKER} line to advance."
             )
             self.query_one("#next-step", Static).update(next_step)
             return
