@@ -153,12 +153,12 @@ path.
 | Key | Action |
 |---|---|
 | `F1` | Toggle hint |
-| `F2` | Reset the current exercise |
+| `F2` | Ask to reset the current exercise (`Y` resets, `N` or `Esc` cancels) |
 | `F3` | Toggle the exercise list |
 | `F4` | Return to the topic picker |
 | `F5` | Show the local Python reference |
 | `O` | Open official docs from the reference window |
-| `Esc` | Close docs, or quit from main screens |
+| `Esc` | Close docs, cancel reset, or quit from main screens |
 | `Ctrl+Q` | Quit |
 
 ![Local docs reference](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/docs-reference.png)
