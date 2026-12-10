@@ -1,3 +1,4 @@
+# checks/generators/generators9.py
 assert list(Counter(4)) == [0, 1, 2, 3], "Counter(4) should yield 0, 1, 2, 3"
 assert list(Counter(1)) == [0], "Counter(1) should yield only 0"
 assert list(Counter(0)) == [], "Counter(0) should yield nothing"
