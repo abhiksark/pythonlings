@@ -706,9 +706,9 @@ ANSWERS: dict[str, str] = {'async1': 'async def greet():\n    return "hello asyn
  'enums2': 'from enum import Enum, auto\n'
            '\n'
            'class Status(Enum):\n'
-           '    TODO = 1\n'
-           '    DOING = 2\n'
-           '    DONE = 3\n',
+           '    TODO = auto()\n'
+           '    DOING = auto()\n'
+           '    DONE = auto()\n',
  'enums3': 'from enum import Enum\n'
            '\n'
            'class Priority(Enum):\n'

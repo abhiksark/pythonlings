@@ -1,5 +1,4 @@
 # tests/unit/test_runner.py
-
 from pathlib import Path
 
 import pytest
@@ -40,13 +39,6 @@ def test_passing_exercise_passes() -> None:
     assert result.timed_out is False
 
 
-def test_assertion_error_fails() -> None:
-    result = run(_fixture_ex("asserts"))
-    assert result.passed is False
-    assert result.exit_code != 0
-    assert "AssertionError" in result.stderr
-
-
 def test_syntax_error_fails() -> None:
     result = run(_fixture_ex("syntax"))
     assert result.passed is False
@@ -58,14 +50,19 @@ def test_failing_check_fails_a_clean_exercise(tmp_path: Path) -> None:
     ex = _tmp_ex(tmp_path, "x = 1\n", "assert x == 2, 'x should be 2'\n")
     result = run(ex)
     assert result.passed is False
+    assert result.exit_code != 0
     assert "AssertionError" in result.stderr
 
 
-def test_pending_marker_blocks_pass(tmp_path: Path) -> None:
-    ex = _tmp_ex(tmp_path, "# I AM NOT DONE\n", "assert True\n")
+def test_pending_marker_blocks_run_but_not_run_verify() -> None:
+    ex = _fixture_ex("pending")
     result = run(ex)
     assert result.exit_code == 0
     assert result.passed is False
+
+    verify_result = run_verify(ex)
+    assert verify_result.exit_code == 0
+    assert verify_result.passed is True
 
 
 def test_timeout(tmp_path: Path) -> None:

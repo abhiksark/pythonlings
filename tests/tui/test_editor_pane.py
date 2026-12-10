@@ -57,7 +57,7 @@ async def test_editor_recovers_after_unreadable_exercise(
 
 
 @pytest.mark.asyncio
-async def test_text_property_reflects_buffer(tmp_path: Path) -> None:
+async def test_text_property_reflects_buffer() -> None:
     app = _Harness()
     async with app.run_test() as pilot:
         await pilot.pause()
@@ -68,7 +68,7 @@ async def test_text_property_reflects_buffer(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_focus_editor_focuses_the_text_area(tmp_path: Path) -> None:
+async def test_focus_editor_focuses_the_text_area() -> None:
     app = _Harness()
     async with app.run_test() as pilot:
         await pilot.pause()

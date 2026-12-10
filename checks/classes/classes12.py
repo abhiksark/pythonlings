@@ -13,11 +13,9 @@ assert (
 fresh = BankAccount("Bob", 50)
 fresh.deposit(25)
 assert fresh.balance == 75, (
-    f"balance should be 75 after opening with 50 and depositing 25, "
+    "balance should be 75 after opening with 50 and depositing 25, "
     f"got {fresh.balance}"
 )
-
-import sys
 
 try:
     fresh.withdraw(1000)

@@ -8,46 +8,47 @@ This local reference is generated from the official Python documentation and tri
 
 ## Extracted reference
 
-json — JSON encoder and decoder — Python 3.14.6 documentation
+`json` — JSON encoder and decoder
 
-Navigation
+Source code: Lib/json/__init__.py
 
--
-index
+JSON (JavaScript Object Notation), specified by
+RFC 7159 (which obsoletes RFC 4627) and by
+ECMA-404,
+is a lightweight data interchange format inspired by
+JavaScript object literal syntax
+(although it is not a strict subset of JavaScript [1] ).
 
--
-modules |
+Note
 
--
-next |
+The term “object” in the context of JSON processing in Python can be
+ambiguous. All values in Python are objects. In JSON, an object refers to
+any data wrapped in curly braces, similar to a Python dictionary.
 
--
-previous |
+Warning
 
--
+Be cautious when parsing JSON data from untrusted sources. A malicious
+JSON string may cause the decoder to consume considerable CPU and memory
+resources. Limiting the size of data to be parsed is recommended.
 
-- Python »
+This module exposes an API familiar to users of the standard library
+`marshal` and `pickle` modules.
 
--
+Encoding basic Python object hierarchies:
 
--
-
--
-3.14.6 Documentation »
-
-- The Python Standard Library »
-
-- Internet Data Handling »
-
-- `json` — JSON encoder and decoder
-
--
-
-|
-
--
-
-Theme
+```python
+>>> import json
+>>> json.dumps(['foo', {'bar': ('baz', None, 1.0, 2)}])
+'["foo", {"bar": ["baz", null, 1.0, 2]}]'
+>>> print(json.dumps("\"foo\bar"))
+"\"foo\bar"
+>>> print(json.dumps('\u1234'))
+"\u1234"
+>>> print(json.dumps('\\'))
+"\\"
+>>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
+{"a": 0, "b": 0, "c": 0}
+```
 
 ## More reference
 
@@ -87,7 +88,6 @@ simple line of code:
 >>> x = [1, 'simple', 'list']
 >>> json.dumps(x)
 '[1, "simple", "list"]'
-
 ```
 
 Another variant of the `dumps()` function, called `dump()`,
@@ -95,3 +95,5 @@ simply serializes the object to a text file. So if `f` is a
 text file object opened for writing, we can do this:
 
 ```python
+json.dump(x, f)
+```

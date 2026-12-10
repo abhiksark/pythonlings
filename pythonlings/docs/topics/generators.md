@@ -19,20 +19,18 @@ easy to create:
 
 ```python
 def reverse(data):
-for index in range(len(data)-1, -1, -1):
-yield data[index]
-
+    for index in range(len(data)-1, -1, -1):
+        yield data[index]
 ```
 
 ```python
 >>> for char in reverse('golf'):
-... print(char)
+...     print(char)
 ...
 f
 l
 o
 g
-
 ```
 
 Anything that can be done with generators can also be done with class-based
@@ -41,13 +39,14 @@ compact is that the `__iter__()` and `__next__()` methods
 are created automatically.
 
 Another key feature is that the local variables and execution state are
-automatically saved between calls. This made the function easier to write and
-much more clear than an approach using instance variables like `self.index`
+automatically saved between calls. This makes the function easier to write and
+much clearer than an approach using instance variables like `self.index`
 and `self.data`.
 
 In addition to automatic method creation and saving program state, when
 generators terminate, they automatically raise `StopIteration`. In
 combination, these features make it easy to create iterators with no more effort
+than writing a regular function.
 
 ## More reference
 
@@ -55,7 +54,7 @@ Source: https://docs.python.org/3/reference/expressions.html#generator-expressio
 
 Generator expression syntax for compact lazy iterators.
 
-6.2.9. Generator expressions
+6.2.7. Generator expressions
 
 The syntax for generator expressions is the same as for
 list comprehensions, except that they are enclosed in
@@ -66,7 +65,6 @@ For example:
 >>> iterator = (x ** 2 for x in range(10))
 >>> iterator
 <generator object <genexpr> at ...>
-
 ```
 
 At runtime, a generator expression evaluates to a generator iterator
@@ -75,7 +73,6 @@ which yields the same values as the corresponding list comprehension:
 ```python
 >>> list(iterator)
 [0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
-
 ```
 
 Thus, the example above is roughly equivalent to defining and calling
@@ -83,11 +80,10 @@ the following generator function:
 
 ```python
 def make_generator_of_squares(iterator):
-for x in iterator:
-yield x ** 2
+    for x in iterator:
+        yield x ** 2
 
 make_generator_of_squares(iter(range(10)))
-
 ```
 
 The enclosing parentheses can be omitted in calls when the generator
@@ -95,3 +91,7 @@ expression is the only positional argument and there are no keyword
 arguments.
 See the Calls section for details.
 For example:
+
+```python
+# The parentheses after `sum` are part of the call syntax:
+```

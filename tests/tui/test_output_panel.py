@@ -75,7 +75,6 @@ async def test_failure_shows_goal_status_next_step_and_details(
         panel.render_result(
             ex,
             _result(1, stderr="NameError: broken"),
-            failures=1,
             completed=0,
             total=2,
         )
@@ -99,7 +98,7 @@ async def test_result_shows_docs_link(tmp_path: Path) -> None:
             "# Goal: set name\nname = broken\n",
             docs="https://docs.python.org/3/tutorial/introduction.html",
         )
-        panel.render_result(ex, _result(1), failures=0, completed=0, total=2)
+        panel.render_result(ex, _result(1), completed=0, total=2)
         await pilot.pause()
         rendered = panel.renderable_text()
         assert "Docs" in rendered
@@ -115,9 +114,7 @@ async def test_marker_pass_prompts_marker_removal(tmp_path: Path) -> None:
         await pilot.pause()
         panel = app.query_one(OutputPanel)
         ex = _exercise(tmp_path, "# I AM NOT DONE\nvalue = 1\n")
-        panel.render_result(
-            ex, _result(0, stdout="ok"), failures=0, completed=0, total=2
-        )
+        panel.render_result(ex, _result(0, stdout="ok"), completed=0, total=2)
         await pilot.pause()
         assert "remove the # i am not done" in panel.renderable_text().lower()
 
@@ -134,7 +131,6 @@ async def test_marker_pass_with_auto_advance_shows_countdown(
         panel.render_result(
             ex,
             _result(0, stdout="ok"),
-            failures=0,
             completed=0,
             total=2,
             auto_advance_seconds=4.0,
@@ -146,22 +142,23 @@ async def test_marker_pass_with_auto_advance_shows_countdown(
 
 
 @pytest.mark.asyncio
-async def test_full_hint_toggles_on_f1(tmp_path: Path) -> None:
+async def test_toggle_hint_shows_and_hides_hint() -> None:
     app = _Harness()
     async with app.run_test() as pilot:
         await pilot.pause()
         panel = app.query_one(OutputPanel)
+        hint = panel.query_one("#hint", Static)
         panel.toggle_hint("Full hint text.")
         await pilot.pause()
-        assert "Full hint text." in str(
-            panel.query_one("#hint", Static).content
-        )
+        assert "visible" in hint.classes
+        assert "Full hint text." in str(hint.content)
+        panel.toggle_hint("Full hint text.")
+        await pilot.pause()
+        assert "visible" not in hint.classes
 
 
 @pytest.mark.asyncio
-async def test_show_topic_complete_uses_topic_header_not_global(
-    tmp_path: Path,
-) -> None:
+async def test_show_topic_complete_uses_topic_header_not_global() -> None:
     app = _Harness()
     async with app.run_test() as pilot:
         await pilot.pause()
@@ -177,7 +174,7 @@ async def test_show_topic_complete_uses_topic_header_not_global(
 
 
 @pytest.mark.asyncio
-async def test_show_final_keeps_global_header(tmp_path: Path) -> None:
+async def test_show_final_keeps_global_header() -> None:
     app = _Harness()
     async with app.run_test() as pilot:
         await pilot.pause()

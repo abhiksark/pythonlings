@@ -1,6 +1,6 @@
 # Contributing
 
-Read `AGENTS.md` for repository conventions and
+Read [AGENTS.md](https://github.com/abhiksark/pythonlings/blob/main/AGENTS.md) for repository conventions and
 [CONTRIBUTING.md](https://github.com/abhiksark/pythonlings/blob/main/CONTRIBUTING.md)
 for the contributor workflow.
 
@@ -27,8 +27,11 @@ python -m pytest -q
 ## Test Commands
 
 ```bash
+ruff check .
+ruff format --check .
 python -m pytest -q
 pythonlings --root tests/fixtures/passing_curriculum verify
+python -m pytest tests/integration/test_solution_verify.py -q
 python -m build
 ```
 

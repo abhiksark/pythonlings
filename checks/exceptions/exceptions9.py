@@ -12,5 +12,7 @@ except InsufficientFundsError as e:
     raised = True
     msg_ok = "50" in str(e) and "20" in str(e)
 assert raised, "withdraw(20, 50) should raise InsufficientFundsError"
-assert msg_ok, f"error message should mention both the amount (50) and balance (20)"
+assert msg_ok, (
+    "error message should mention both the amount (50) and balance (20)"
+)
 print("exceptions9 ✓")

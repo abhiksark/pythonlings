@@ -28,9 +28,8 @@ For example:
 20
 >>> (50 - 5*6) / 4
 5.0
->>> 8 / 5 # division always returns a floating-point number
+>>> 8 / 5  # division always returns a floating-point number
 1.6
-
 ```
 
 The integer numbers (e.g. `2`, `4`, `20`) have type `int`,
@@ -42,12 +41,14 @@ get an integer result you can use the `//` operator; to calculate
 the remainder you can use `%`:
 
 ```python
->>> 17 / 3 # classic division returns a float
+>>> 17 / 3  # classic division returns a float
 5.666666666666667
 >>>
->>> 17 // 3 # floor division discards the fractional part
+>>> 17 // 3  # floor division discards the fractional part
 5
->>> 17 % 3 # the % operator returns the remainder of the division
+>>> 17 % 3  # the % operator returns the remainder of the division
+2
+```
 
 ## More reference
 
@@ -61,16 +62,14 @@ Assignment statements are used to (re)bind names to values and to modify
 attributes or items of mutable objects:
 
 ```python
-
 assignment_stmt: (target_list "=")+ (starred_expression | yield_expression)
-target_list: target ("," target)* [","]
-target: identifier
-| "(" [target_list] ")"
-| "[" [target_list] "]"
-| attributeref
-| subscription
-| "*" target
-
+target_list:     target ("," target)* [","]
+target:          identifier
+                 | "(" [target_list] ")"
+                 | "[" [target_list] "]"
+                 | attributeref
+                 | subscription
+                 | "*" target
 ```
 
 (See section Primaries for the syntax definitions for attributeref
@@ -91,7 +90,9 @@ given with the definition of the object types (see section The standard type hie
 Assignment of an object to a target list, optionally enclosed in parentheses or
 square brackets, is recursively defined as follows.
 
--
-
-If the target list is a single target with no trailing comma,
+- If the target list is a single target with no trailing comma,
 optionally in parentheses, the object is assigned to that target.
+
+- Else:
+
+- If the target list contains one target prefixed with an asterisk, called a

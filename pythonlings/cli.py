@@ -6,8 +6,12 @@ import sys
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _package_version
 from pathlib import Path
+from typing import TYPE_CHECKING, TextIO
 
 from pythonlings.core.workspace import default_workspace_root
+
+if TYPE_CHECKING:
+    from pythonlings.core.manifest import Manifest
 
 try:
     __version__ = _package_version("pythonlings")
@@ -46,7 +50,7 @@ def _symbol(stream: object, glyph: str) -> str:
     return _ASCII_FALLBACK.get(glyph, "?")
 
 
-def _write(stream, text: str) -> None:
+def _write(stream: TextIO, text: str) -> None:
     """Write output, replacing characters the encoding cannot represent.
 
     Check files print their own status line (`print("variables1 \u2713")`), so
@@ -150,15 +154,15 @@ def _display_path(path: Path) -> str:
         return str(path)
 
 
-def _resolve_topic(manifest, topic: str):
-    """Return the topic name if valid, else write an error and return None."""
+def _valid_topic(manifest: Manifest, topic: str) -> bool:
+    """Return True if `topic` exists in `manifest`, else write an error."""
     topics = manifest.topics()
     if topic in topics:
-        return topic
+        return True
     sys.stderr.write(
         f"pythonlings: no topic named {topic!r}. Topics: {', '.join(topics)}\n"
     )
-    return None
+    return False
 
 
 def _cmd_init(path: Path, force: bool) -> int:
@@ -201,7 +205,7 @@ def _cmd_verify(root: Path, topic: str | None) -> int:
 
     manifest = load_manifest(root)
     if topic is not None:
-        if _resolve_topic(manifest, topic) is None:
+        if not _valid_topic(manifest, topic):
             return 2
         exercises = manifest.exercises_in(topic)
     else:
@@ -236,7 +240,7 @@ def _cmd_list(root: Path, topic: str | None) -> int:
             print(f"  {mark}  {name}  {done}/{len(exs)}")
         return 0
 
-    if _resolve_topic(manifest, topic) is None:
+    if not _valid_topic(manifest, topic):
         return 2
     exs = manifest.exercises_in(topic)
     current = next_pending(exs, state.completed)
@@ -291,7 +295,7 @@ def _cmd_run(root: Path, name: str) -> int:
         return 1
     if ex.is_pending():
         sys.stderr.write(
-            "pythonlings: tests pass but the '# I AM NOT DONE' marker "
+            f"pythonlings: tests pass but the '{ex.DONE_MARKER}' marker "
             f"is still in {name}.\n"
         )
         return 1
@@ -418,11 +422,7 @@ def main(argv: list[str] | None = None) -> int:
                     "(edit in-app, or open that folder in your editor)"
                 )
 
-        if (
-            getattr(args, "debug", False)
-            and root is not None
-            and args.command != "doctor"
-        ):
+        if args.debug and root is not None and args.command != "doctor":
             try:
                 (root / ".pythonlings_debug.log").write_text(
                     f"argv={argv if argv is not None else sys.argv[1:]!r}\n",
@@ -453,23 +453,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "doctor":
             return _cmd_doctor(root)
 
-        if args.command in (None, "watch", "start", "topics"):
-            start_topic = getattr(args, "topic", None)
-            if start_topic is not None:
-                from pythonlings.core.manifest import load as load_manifest
+        start_topic = args.topic if args.command == "start" else None
+        if start_topic is not None:
+            from pythonlings.core.manifest import load as load_manifest
 
-                if _resolve_topic(load_manifest(root), start_topic) is None:
-                    return 2
-            from pythonlings.app import run_tui  # lazy: Textual is heavy
+            if not _valid_topic(load_manifest(root), start_topic):
+                return 2
+        from pythonlings.app import run_tui  # lazy: Textual is heavy
 
-            return run_tui(
-                root,
-                start_topic,
-                force_picker=args.command == "topics",
-            )
-
-        sys.stderr.write(f"pythonlings: '{args.command}' not implemented yet\n")
-        return 1
+        return run_tui(
+            root,
+            start_topic,
+            force_picker=args.command == "topics",
+        )
     except Exception as e:
         from pythonlings.core.manifest import ManifestError
 

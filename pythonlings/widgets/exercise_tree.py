@@ -17,7 +17,7 @@ class ExerciseTree(Tree[str]):
     def render_topic(
         self,
         topic: str,
-        exercises: list["Exercise"],
+        exercises: list[Exercise],
         completed: set[str],
         current: str | None,
     ) -> None:

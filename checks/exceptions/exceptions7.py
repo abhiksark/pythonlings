@@ -11,5 +11,7 @@ for bad in (-1, 121, 200):
         raised = True
         msg_ok = "age must be between 0 and 120" in str(e)
     assert raised, f"check_age({bad}) should raise ValueError"
-    assert msg_ok, f"ValueError message should say 'age must be between 0 and 120'"
+    assert msg_ok, (
+        "ValueError message should say 'age must be between 0 and 120'"
+    )
 print("exceptions7 ✓")

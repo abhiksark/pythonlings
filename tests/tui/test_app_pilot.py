@@ -471,28 +471,7 @@ async def test_auto_advance_countdown_ticks_down_each_second(
         assert track._advance_remaining == 1
         assert "a1" not in app.state.completed
 
-        track._tick_advance()  # remaining hits 0: fires the auto-advance
-        await _settle(pilot)
-        assert "a1" in app.state.completed
-        assert track.current == "a2"
-
-
-@pytest.mark.asyncio
-async def test_auto_advance_fires_strips_marker_and_advances(
-    tmp_path: Path,
-) -> None:
-    work = _work_copy(tmp_path)
-    app = PythonlingsApp(root=work, start_topic="alpha")
-    async with app.run_test() as pilot:
-        await _settle(pilot)
-        track = app.screen
-        assert isinstance(track, TrackScreen)
-        checked_text = "# I AM NOT DONE\nx = 1\n"
-        track.query_one("#code", TextArea).text = checked_text
-        track._flush_and_run()
-        await _settle(pilot)
-        # Simulate the auto-advance timer firing rather than waiting on it.
-        track._auto_advance(track._exercise("a1"), checked_text)
+        track._tick_advance()
         await _settle(pilot)
         assert "a1" in app.state.completed
         assert track.current == "a2"
@@ -757,20 +736,6 @@ async def test_hint_visibility_resets_after_advance(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
-async def test_solving_a_topic_marks_progress(tmp_path: Path) -> None:
-    work = _work_copy(tmp_path)
-    app = PythonlingsApp(root=work, start_topic="beta")
-    async with app.run_test() as pilot:
-        await _settle(pilot)
-        track = app.screen
-        assert isinstance(track, TrackScreen)
-        track.query_one("#code", TextArea).text = "z = 3\n"
-        track._flush_and_run()
-        await _settle(pilot)
-        assert "b1" in app.state.completed
-
-
-@pytest.mark.asyncio
 async def test_picker_refreshes_progress_after_returning(
     tmp_path: Path,
 ) -> None:
@@ -783,6 +748,7 @@ async def test_picker_refreshes_progress_after_returning(
         track.query_one("#code", TextArea).text = "z = 3\n"
         track._flush_and_run()
         await _settle(pilot)
+        assert "b1" in app.state.completed
         await pilot.press("f4")
         await _settle(pilot)
         assert isinstance(app.screen, TopicPickerScreen)

@@ -63,3 +63,19 @@ def test_invalid_utf8_exercise_reports_error_without_traceback(
     assert str(invalid_path) in result.stderr
     assert "Traceback" not in result.stderr
     assert invalid_path.read_bytes() == b"\xff"
+
+
+def test_debug_writes_workspace_log(tmp_path: Path) -> None:
+    from pythonlings.cli import main
+
+    root = tmp_path / "workspace"
+    shutil.copytree(
+        FIXTURES.parent / "passing_curriculum",
+        root,
+        ignore=shutil.ignore_patterns(".pythonlings"),
+    )
+
+    assert main(["--debug", "--root", str(root), "run", "passing1"]) == 0
+    assert "run" in (root / ".pythonlings_debug.log").read_text(
+        encoding="utf-8"
+    )

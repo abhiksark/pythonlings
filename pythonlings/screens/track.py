@@ -242,7 +242,6 @@ class TrackScreen(Screen[None]):
         self.query_one(OutputPanel).render_result(
             exercise,
             result,
-            failures=0 if checks_ok else 1,
             completed=completed,
             total=total,
             auto_advance_seconds=_AUTO_ADVANCE_SECONDS

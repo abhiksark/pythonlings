@@ -1,12 +1,19 @@
 # tests/integration/test_cli_topics.py
+from __future__ import annotations
+
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-from pythonlings.cli import _build_parser
+import pytest
+
+import pythonlings.app as app_module
+from pythonlings.cli import main
 
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "tiny_curriculum"
+MULTI_FIXTURES = Path(__file__).parent.parent / "fixtures" / "multi_topic"
 
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -18,11 +25,6 @@ def _run(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 def _run_ascii(*args: str) -> subprocess.CompletedProcess[str]:
-    """Run the CLI with stdout/stderr pinned to a strict ASCII encoding.
-
-    Setting the encoding explicitly keeps the regression deterministic rather
-    than depending on the locale the suite happens to run under.
-    """
     env = {
         **os.environ,
         "PYTHONIOENCODING": "ascii",
@@ -39,16 +41,22 @@ def _run_ascii(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_list_shows_topics_with_progress() -> None:
-    result = _run("--root", str(FIXTURES), "list")
+def _fresh_copy(src: Path, dst: Path) -> Path:
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".pythonlings"))
+    return dst
+
+
+def test_list_shows_topics_with_progress(tmp_path: Path) -> None:
+    work = _fresh_copy(FIXTURES, tmp_path / "work")
+    result = _run("--root", str(work), "list")
     assert result.returncode == 0
-    # tiny_curriculum is one topic, "exercises"; 0/4 done on a fresh state.
     assert "exercises" in result.stdout
     assert "0/4" in result.stdout
 
 
-def test_list_topic_shows_its_exercises() -> None:
-    result = _run("--root", str(FIXTURES), "list", "exercises")
+def test_list_topic_shows_its_exercises(tmp_path: Path) -> None:
+    work = _fresh_copy(FIXTURES, tmp_path / "work")
+    result = _run("--root", str(work), "list", "exercises")
     assert result.returncode == 0
     for name in ("passing", "asserts", "syntax", "pending"):
         assert name in result.stdout
@@ -60,11 +68,17 @@ def test_list_unknown_topic_errors() -> None:
     assert "nope" in result.stderr
 
 
-def test_verify_topic_runs_only_that_topic() -> None:
-    # tiny_curriculum's "exercises" topic includes the failing fixture,
-    # so a topic verify exits non-zero — but it must accept the argument.
-    result = _run("--root", str(FIXTURES), "verify", "exercises")
-    assert result.returncode in (0, 1)  # ran; not a usage error (2)
+def test_verify_topic_runs_only_that_topic(tmp_path: Path) -> None:
+    work = _fresh_copy(MULTI_FIXTURES, tmp_path / "work")
+    (work / "exercises" / "beta" / "b1.py").write_text(
+        "z = 3\n", encoding="utf-8"
+    )
+
+    beta_result = _run("--root", str(work), "verify", "beta")
+    all_result = _run("--root", str(work), "verify")
+
+    assert beta_result.returncode == 0, beta_result.stderr
+    assert all_result.returncode == 1
 
 
 def test_verify_unknown_topic_errors() -> None:
@@ -74,32 +88,43 @@ def test_verify_unknown_topic_errors() -> None:
 
 
 def test_start_unknown_topic_errors() -> None:
-    # An unknown topic must fail before the TUI launches.
     result = _run("--root", str(FIXTURES), "start", "nope")
     assert result.returncode == 2
     assert "nope" in result.stderr
 
 
-def test_topics_subcommand_parses() -> None:
-    args = _build_parser().parse_args(["topics"])
-    assert args.command == "topics"
+def test_topics_subcommand_forces_picker(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = _fresh_copy(FIXTURES, tmp_path / "work")
+    calls: dict[str, object] = {}
+
+    def fake_run_tui(
+        root: Path, start_topic: str | None, force_picker: bool = False
+    ) -> int:
+        calls["force_picker"] = force_picker
+        return 0
+
+    monkeypatch.setattr(app_module, "run_tui", fake_run_tui)
+
+    assert main(["--root", str(work), "topics"]) == 0
+    assert calls["force_picker"] is True
 
 
-def test_list_completes_under_ascii_encoding() -> None:
-    result = _run_ascii("--root", str(FIXTURES), "list")
+def test_list_completes_under_ascii_encoding(tmp_path: Path) -> None:
+    work = _fresh_copy(FIXTURES, tmp_path / "work")
+    result = _run_ascii("--root", str(work), "list")
 
     assert result.returncode == 0, result.stderr
     assert "Traceback" not in result.stderr
     assert "exercises" in result.stdout
 
 
-def test_list_topic_completes_under_ascii_encoding() -> None:
-    # Per-exercise output renders the current and locked markers, which are the
-    # glyphs a strict-ASCII console cannot encode.
-    result = _run_ascii("--root", str(FIXTURES), "list", "exercises")
+def test_list_topic_completes_under_ascii_encoding(tmp_path: Path) -> None:
+    work = _fresh_copy(FIXTURES, tmp_path / "work")
+    result = _run_ascii("--root", str(work), "list", "exercises")
 
     assert result.returncode == 0, result.stderr
     assert "Traceback" not in result.stderr
-    # Current and locked states stay distinguishable through their stand-ins.
     assert ">" in result.stdout
     assert "-" in result.stdout

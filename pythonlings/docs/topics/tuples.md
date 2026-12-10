@@ -31,13 +31,16 @@ A tuple consists of a number of values separated by commas, for instance:
 >>> # Tuples are immutable:
 >>> t[0] = 88888
 Traceback (most recent call last):
-File "<stdin>", line 1, in <module>
+  File "<stdin>", line 1, in <module>
 TypeError: 'tuple' object does not support item assignment
 >>> # but they can contain mutable objects:
 >>> v = ([1, 2, 3], [3, 2, 1])
 >>> v
 ([1, 2, 3], [3, 2, 1])
-
+>>> # they support unpacking just like lists:
+>>> x = [1, 2, 3]
+>>> 0, *x, 4
+(0, 1, 2, 3, 4)
 ```
 
 As you see, on output tuples are always enclosed in parentheses, so that nested
@@ -45,9 +48,6 @@ tuples are interpreted correctly; they may be input with or without surrounding
 parentheses, although often parentheses are necessary anyway (if the tuple is
 part of a larger expression). It is not possible to assign to the individual
 items of a tuple, however it is possible to create tuples which contain mutable
-objects, such as lists.
-
-Though tuples may seem similar to lists, they are often used in different
 
 ## More reference
 
@@ -71,6 +71,9 @@ The `in` and `not in` operations have the same priorities as the
 comparison operations. The `+` (concatenation) and `*` (repetition)
 operations have the same priority as the corresponding numeric operations. [3]
 
+See Time complexity of operations on built-in types for the costs of the various sequence
+operations.
+
 Operation
 
 Result
@@ -92,6 +95,3 @@ equal to x, else `True`
 (1)
 
 `s + t`
-
-the concatenation of s and
-t

@@ -16,38 +16,38 @@ This allows common `try`…`except`…`finally`
 usage patterns to be encapsulated for convenient reuse.
 
 ```python
-
-with_stmt: "with" ( "(" with_stmt_contents ","? ")" | with_stmt_contents ) ":" suite
+with_stmt:          "with" ( "(" with_stmt_contents ","? ")" | with_stmt_contents ) ":" suite
 with_stmt_contents: with_item ("," with_item)*
-with_item: expression ["as" target]
-
+with_item:          expression ["as" target]
 ```
 
 The execution of the `with` statement with one “item” proceeds as follows:
 
--
-
-The context expression (the expression given in the
+- The context expression (the expression given in the
 `with_item`) is evaluated to obtain a context manager.
 
--
+- The context manager’s `__enter__()` is loaded for later use.
 
-The context manager’s `__enter__()` is loaded for later use.
+- The context manager’s `__exit__()` is loaded for later use.
 
--
+- The context manager’s `__enter__()` method is invoked.
 
-The context manager’s `__exit__()` is loaded for later use.
-
--
-
-The context manager’s `__enter__()` method is invoked.
-
--
-
-If a target was included in the `with` statement, the return value
+- If a target was included in the `with` statement, the return value
 from `__enter__()` is assigned to it.
 
 Note
+The `with` statement guarantees that if the `__enter__()`
+method returns without an error, then `__exit__()` will always be
+called. Thus, if an error occurs during the assignment to the target list,
+it will be treated the same as an error occurring within the suite would
+be. See step 7 below.
+
+- The suite is executed.
+
+- The context manager’s `__exit__()` method is invoked. If an exception
+caused the suite to be exited, its type, value, and traceback are passed as
+arguments to `__exit__()`. Otherwise, three `None` arguments are
+supplied.
 
 ## More reference
 
@@ -73,25 +73,25 @@ from contextlib import contextmanager
 
 @contextmanager
 def managed_resource(*args, **kwds):
-# Code to acquire resource, e.g.:
-resource = acquire_resource(*args, **kwds)
-try:
-yield resource
-finally:
-# Code to release resource, e.g.:
-release_resource(resource)
-
+    # Code to acquire resource, e.g.:
+    resource = acquire_resource(*args, **kwds)
+    try:
+        yield resource
+    finally:
+        # Code to release resource, e.g.:
+        release_resource(resource)
 ```
 
 The function can then be used like this:
 
 ```python
 >>> with managed_resource(timeout=3600) as resource:
-... # Resource is released at the end of this block,
-... # even if code in the block raises an exception
-
+...     # Resource is released at the end of this block,
+...     # even if code in the block raises an exception
 ```
 
 The function being decorated must return a generator-iterator when
 called. This iterator must yield exactly one value, which will be bound to
 the targets in the `with` statement’s `as` clause, if any.
+
+At the point where the generator yields, the block nested in the `with`

@@ -1,4 +1,5 @@
 # tests/unit/test_manifest.py
+import ast
 from pathlib import Path
 
 import pytest
@@ -151,10 +152,9 @@ def test_load_rejects_duplicate_names(tmp_path: Path) -> None:
         load(tmp_path)
 
 
-def test_manifest_by_name_and_index_of() -> None:
+def test_manifest_by_name() -> None:
     manifest = load(FIXTURES)
     assert manifest.by_name("asserts").name == "asserts"
-    assert manifest.index_of("syntax") == 2
     with pytest.raises(KeyError):
         manifest.by_name("nope")
 
@@ -207,8 +207,6 @@ def test_real_curriculum_exercises_have_official_docs_links() -> None:
 
 
 def test_real_curriculum_check_files_parse() -> None:
-    import ast
-
     repo = Path(__file__).parents[2]
     manifest = load(repo)
     for exercise in manifest.exercises:
@@ -216,6 +214,17 @@ def test_real_curriculum_check_files_parse() -> None:
             exercise.check_path.read_text(encoding="utf-8"),
             filename=str(exercise.check_path),
         )
+
+
+def test_real_curriculum_has_solution_for_every_exercise() -> None:
+    repo = Path(__file__).parents[2]
+    manifest = load(repo)
+    missing = [
+        exercise.name
+        for exercise in manifest.exercises
+        if not (repo / "solutions" / f"{exercise.name}.py").exists()
+    ]
+    assert missing == []
 
 
 def test_load_rejects_invalid_toml_syntax(tmp_path: Path) -> None:

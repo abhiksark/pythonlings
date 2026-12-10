@@ -41,7 +41,6 @@ Screen {
     color: $text;
 }
 
-#output-body,
 #goal,
 #docs,
 #status,

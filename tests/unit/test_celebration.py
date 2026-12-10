@@ -1,3 +1,4 @@
+# tests/unit/test_celebration.py
 from __future__ import annotations
 
 from pythonlings.screens.track import celebration_message

@@ -17,6 +17,7 @@ policy for contributors and coding agents.
 Run commands from the repository root.
 
 - Install development dependencies: `python -m pip install -e ".[dev]"`
+- Check lint and formatting: `ruff check .` and `ruff format --check .`
 - Run a targeted test: `python -m pytest tests/unit/test_runner.py -q`
 - Run the full suite: `python -m pytest -q`
 - Verify a passing curriculum:
@@ -28,6 +29,8 @@ Run commands from the repository root.
 
 Every pull request must run:
 
+- `ruff check .`
+- `ruff format --check .`
 - `python -m pytest -q`
 - `pythonlings --root tests/fixtures/passing_curriculum verify`
 

@@ -51,3 +51,21 @@ def test_docs_screen_markdown_includes_configured_docs_for_all_exercises() -> (
     ]
 
     assert missing == []
+
+
+def test_bundled_snippets_have_clean_markdown_and_no_sphinx_nav() -> None:
+    repo = Path(__file__).parents[2]
+    manifest = load(repo)
+
+    for topic in manifest.topics():
+        snippet = load_snippet(topic)
+        assert snippet is not None
+        lines = snippet.text.splitlines()
+        fences = sum(1 for line in lines if line.strip().startswith("```"))
+        assert fences % 2 == 0, f"{topic}: unbalanced code fences"
+        assert "\nNavigation\n" not in snippet.text, (
+            f"{topic}: contains Sphinx navigation chrome"
+        )
+        assert not any(line.strip() == "-" for line in lines), (
+            f"{topic}: contains orphan list bullet"
+        )

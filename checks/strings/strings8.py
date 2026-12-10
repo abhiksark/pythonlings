@@ -1,3 +1,6 @@
-assert message == "Hello, Grace! You are 30 years old.", f"message should be 'Hello, Grace! You are 30 years old.', got {message!r}"
-assert message.startswith("f") is False, "Use an f-string (f'...'), not concatenation"
+# checks/strings/strings8.py
+assert message == "Hello, Grace! You are 30 years old.", (
+    "message should be 'Hello, Grace! You are 30 years old.', "
+    f"got {message!r}"
+)
 print("strings8 ✓")

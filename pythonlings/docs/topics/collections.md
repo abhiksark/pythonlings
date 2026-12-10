@@ -8,46 +8,45 @@ This local reference is generated from the official Python documentation and tri
 
 ## Extracted reference
 
-collections — Container datatypes — Python 3.14.6 documentation
+`collections` — Container datatypes
 
-Navigation
+Source code: Lib/collections/__init__.py
 
--
-index
+This module implements specialized container datatypes providing alternatives to
+Python’s general purpose built-in containers, `dict`, `list`,
+`set`, and `tuple`.
 
--
-modules |
+`namedtuple()`
 
--
-next |
+factory function for creating tuple subclasses with named fields
 
--
-previous |
+`deque`
 
--
+list-like container with fast appends and pops on either end
 
-- Python »
+`ChainMap`
 
--
+dict-like class for creating a single view of multiple mappings
 
--
+`Counter`
 
--
-3.14.6 Documentation »
+dict subclass for counting hashable objects
 
-- The Python Standard Library »
+`OrderedDict`
 
-- Data Types »
+dict subclass that remembers the order entries were added
 
-- `collections` — Container datatypes
+`defaultdict`
 
--
+dict subclass that calls a factory function to supply missing values
 
-|
+`UserDict`
 
--
+wrapper around dictionary objects for easier dict subclassing
 
-Theme
+`UserList`
+
+wrapper around list objects for easier list subclassing
 
 ## More reference
 
@@ -71,11 +70,10 @@ Elements are counted from an iterable or initialized from another
 mapping (or counter):
 
 ```python
->>> c = Counter() # a new, empty counter
->>> c = Counter('gallahad') # a new counter from an iterable
->>> c = Counter({'red': 4, 'blue': 2}) # a new counter from a mapping
->>> c = Counter(cats=4, dogs=8) # a new counter from keyword args
-
+>>> c = Counter()                           # a new, empty counter
+>>> c = Counter('gallahad')                 # a new counter from an iterable
+>>> c = Counter({'red': 4, 'blue': 2})      # a new counter from a mapping
+>>> c = Counter(cats=4, dogs=8)             # a new counter from keyword args
 ```
 
 Counter objects have a dictionary interface except that they return a zero
@@ -83,14 +81,16 @@ count for missing items instead of raising a `KeyError`:
 
 ```python
 >>> c = Counter(['eggs', 'ham'])
->>> c['bacon'] # count of a missing element is zero
+>>> c['bacon']                              # count of a missing element is zero
 0
-
 ```
 
 Setting a count to zero does not remove an element from a counter.
 Use `del` to remove it entirely:
 
 ```python
->>> c['sausage'] = 0 # counter entry with a zero count
->>> del c['sausage'] # del actually removes the entry
+>>> c['sausage'] = 0                        # counter entry with a zero count
+>>> del c['sausage']                        # del actually removes the entry
+```
+
+Added in version 3.1.
