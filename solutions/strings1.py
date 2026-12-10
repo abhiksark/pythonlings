@@ -1,2 +1,2 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/strings1.py
+greeting = "hello"

@@ -1,2 +1,4 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/variables7.py
+a = 10
+b = 20
+a, b = b, a
