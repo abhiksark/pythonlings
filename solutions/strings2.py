@@ -1,2 +1,4 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/strings2.py
+first = "Ada"
+last = "Lovelace"
+full_name = first + " " + last

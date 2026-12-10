@@ -1,2 +1,4 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/strings8.py
+name = "Grace"
+age = 30
+message = f"Hello, {name}! You are {age} years old."

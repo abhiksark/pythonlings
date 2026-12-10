@@ -1,2 +1,4 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/variables3.py
+count = 7
+ratio = 0.5
+is_ready = True
