@@ -27,9 +27,9 @@ Here is a brief demonstration:
 
 ```python
 >>> basket = {'apple', 'orange', 'apple', 'pear', 'orange', 'banana'}
->>> print(basket) # show that duplicates have been removed
+>>> print(basket)                      # show that duplicates have been removed
 {'orange', 'banana', 'pear', 'apple'}
->>> 'orange' in basket # fast membership testing
+>>> 'orange' in basket                 # fast membership testing
 True
 >>> 'crabgrass' in basket
 False
@@ -38,16 +38,17 @@ False
 >>>
 >>> a = set('abracadabra')
 >>> b = set('alacazam')
->>> a # unique letters in a
+>>> a                                  # unique letters in a
 {'a', 'r', 'b', 'c', 'd'}
->>> a - b # letters in a but not in b
+>>> a - b                              # letters in a but not in b
 {'r', 'd', 'b'}
->>> a | b # letters in a or b or both
+>>> a | b                              # letters in a or b or both
 {'a', 'c', 'r', 'd', 'b', 'm', 'z', 'l'}
->>> a & b # letters in both a and b
+>>> a & b                              # letters in both a and b
 {'a', 'c'}
->>> a ^ b # letters in a or b but not both
+>>> a ^ b                              # letters in a or b but not both
 {'r', 'd', 'b', 'm', 'z', 'l'}
+```
 
 ## More reference
 
@@ -63,6 +64,7 @@ computing mathematical operations such as intersection, union, difference, and
 symmetric difference.
 (For other containers see the built-in `dict`, `list`,
 and `tuple` classes, and the `collections` module.)
+See Time complexity of operations on built-in types for the costs of the various set operations.
 
 Like other collections, sets support `x in set`, `len(set)`, and `for x in
 set`. Being an unordered collection, sets do not record element position or
@@ -93,5 +95,3 @@ iterable. The elements of a set must be hashable. To
 represent sets of sets, the inner sets must be `frozenset`
 objects. If iterable is not specified, a new empty set is
 returned.
-
-Sets can be created by several means:

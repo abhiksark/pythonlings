@@ -11,7 +11,7 @@ Dictionaries map keys to values and are the standard way to represent lookup tab
 5.5. Dictionaries
 
 Another useful data type built into Python is the dictionary (see
-Mapping Types — dict). Dictionaries are sometimes found in other languages as
+Mapping types — dict, frozendict). Dictionaries are sometimes found in other languages as
 “associative memories” or “associative arrays”. Unlike sequences, which are
 indexed by a range of numbers, dictionaries are indexed by keys, which can be
 any immutable type; strings and numbers can always be keys. Tuples can be used
@@ -48,20 +48,24 @@ Here is a small example using a dictionary:
 >>> tel = {'jack': 4098, 'sape': 4139}
 >>> tel['guido'] = 4127
 >>> tel
+```
 
 ## More reference
 
-Source: https://docs.python.org/3/library/stdtypes.html#mapping-types-dict
+Source: https://docs.python.org/3/library/stdtypes.html#mapping-types-dict-frozendict
 
 The dict type with constructor forms, methods, and creation examples.
 
-Mapping Types — `dict`
+Mapping types — `dict`, `frozendict`
 
 A mapping object maps hashable values to arbitrary objects.
-Mappings are mutable objects. There is currently only one standard mapping
-type, the dictionary. (For other containers see the built-in
+There are currently two standard mapping types, the dictionary and
+`frozendict`.
+(For other containers see the built-in
 `list`, `set`, and `tuple` classes, and the
 `collections` module.)
+See Time complexity of operations on built-in types for the costs of the various dictionary
+operations.
 
 A dictionary’s keys are almost arbitrary values. Values that are not
 hashable, that is, values containing lists, dictionaries or other
@@ -81,16 +85,14 @@ and a possibly empty set of keyword arguments.
 
 Dictionaries can be created by several means:
 
--
-
-Use a comma-separated list of `key: value` pairs within braces:
+- Use a comma-separated list of `key: value` pairs within braces:
 `{'jack': 4098, 'sjoerd': 4127}` or `{4098: 'jack', 4127: 'sjoerd'}`
 
--
+- Use a dict comprehension: `{x: x ** 2 for x in range(10)}`
 
-Use a dict comprehension: `{}`, `{x: x ** 2 for x in range(10)}`
-
--
-
-Use the type constructor: `dict()`,
+- Use the type constructor: `dict()`,
 `dict([('foo', 100), ('bar', 200)])`, `dict(foo=100, bar=200)`
+
+If no positional argument is given, an empty dictionary is created.
+If a positional argument is given and it defines a `keys()` method, a
+dictionary is created by calling `__getitem__()` on the argument with

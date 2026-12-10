@@ -3,8 +3,6 @@ assert result == "not set", (
 )
 
 # A non-ZeroDivision error must still propagate.
-import sys
-
 _propagated = False
 try:
     with SilentZeroDivision():

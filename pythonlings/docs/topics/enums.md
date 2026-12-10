@@ -8,46 +8,46 @@ Enums define named constant values that are easier to read than raw literals.
 
 ## Extracted reference
 
-enum — Support for enumerations — Python 3.14.6 documentation
+`enum` — Support for enumerations
 
-Navigation
+Added in version 3.4.
 
--
-index
+Source code: Lib/enum.py
 
--
-modules |
+Important
 
--
-next |
+This page contains the API reference information. For tutorial
+information and discussion of more advanced topics, see
 
--
-previous |
+- Basic Tutorial
 
--
+- Advanced Tutorial
 
-- Python »
+- Enum Cookbook
 
--
+An enumeration:
 
--
+- is a set of symbolic names (members) bound to unique values
 
--
-3.14.6 Documentation »
+- can be iterated over to return its canonical (i.e. non-alias) members in
+definition order
 
-- The Python Standard Library »
+- uses call syntax to return members by value
 
-- Data Types »
+- uses index syntax to return members by name
 
-- `enum` — Support for enumerations
+Enumerations are created either by using `class` syntax, or by
+using function-call syntax:
 
--
+```python
+>>> from enum import Enum
 
-|
-
--
-
-Theme
+>>> # class syntax
+>>> class Color(Enum):
+...     RED = 1
+...     GREEN = 2
+...     BLUE = 3
+```
 
 ## More reference
 
@@ -68,9 +68,9 @@ Returns True if value is in self:
 ```python
 >>> from enum import Flag, auto
 >>> class Color(Flag):
-... RED = auto()
-... GREEN = auto()
-... BLUE = auto()
+...     RED = auto()
+...     GREEN = auto()
+...     BLUE = auto()
 ...
 >>> purple = Color.RED | Color.BLUE
 >>> white = Color.RED | Color.GREEN | Color.BLUE
@@ -82,7 +82,6 @@ True
 True
 >>> white in purple
 False
-
 ```
 
 __iter__(self)
@@ -94,3 +93,4 @@ Returns all contained non-alias members:
 [<Color.RED: 1>]
 >>> list(purple)
 [<Color.RED: 1>, <Color.BLUE: 4>]
+```

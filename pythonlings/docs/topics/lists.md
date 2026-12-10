@@ -78,6 +78,9 @@ The `in` and `not in` operations have the same priorities as the
 comparison operations. The `+` (concatenation) and `*` (repetition)
 operations have the same priority as the corresponding numeric operations. [3]
 
+See Time complexity of operations on built-in types for the costs of the various sequence
+operations.
+
 Operation
 
 Result
@@ -92,6 +95,3 @@ equal to x, else `False`
 (1)
 
 `x not in s`
-
-`False` if an item of s is
-equal to x, else `True`

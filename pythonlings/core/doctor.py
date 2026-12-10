@@ -12,6 +12,7 @@ from pathlib import Path
 from pythonlings.core.docs import load_snippet
 from pythonlings.core.manifest import Manifest, ManifestError
 from pythonlings.core.manifest import load as load_manifest
+from pythonlings.core.reset import original_path
 from pythonlings.core.state import FORMAT_VERSION
 
 
@@ -50,25 +51,18 @@ def run_diagnostics(
         _check_runtime(),
         _check_package_version(package_version),
     ]
+    if resolution_error is None:
+        try:
+            display_root = root.expanduser()
+            root = display_root.resolve()
+        except (OSError, RuntimeError) as exc:
+            resolution_error = exc
     if resolution_error is not None:
         checks.append(
             CheckResult(
                 "Workspace",
                 CheckStatus.FAILURE,
                 f"could not resolve {display_root}: {resolution_error}; "
-                "check the path and symlinks",
-            )
-        )
-        return DoctorReport(root=display_root, checks=tuple(checks))
-    try:
-        display_root = root.expanduser()
-        root = display_root.resolve()
-    except (OSError, RuntimeError) as exc:
-        checks.append(
-            CheckResult(
-                "Workspace",
-                CheckStatus.FAILURE,
-                f"could not resolve {display_root}: {exc}; "
                 "check the path and symlinks",
             )
         )
@@ -181,17 +175,6 @@ def _check_manifest(root: Path) -> tuple[CheckResult, Manifest | None]:
             None,
         )
 
-    validation_error = _manifest_validation_error(manifest)
-    if validation_error is not None:
-        return (
-            CheckResult(
-                "Manifest",
-                CheckStatus.FAILURE,
-                f"{validation_error}; fix info.toml or run "
-                "`pythonlings update --path <workspace>`",
-            ),
-            None,
-        )
     return (
         CheckResult(
             "Manifest",
@@ -307,14 +290,11 @@ def _check_originals(root: Path, manifest: Manifest | None) -> CheckResult:
         )
         return CheckResult("Reset snapshots", CheckStatus.WARNING, message)
 
-    missing: list[str] = []
-    for exercise in manifest.exercises:
-        if exercise.rel_path is None:
-            original = originals / f"{exercise.name}.py"
-        else:
-            original = originals / exercise.rel_path.relative_to("exercises")
-        if not original.is_file():
-            missing.append(exercise.name)
+    missing = [
+        exercise.name
+        for exercise in manifest.exercises
+        if not original_path(root, exercise).is_file()
+    ]
 
     if missing:
         return CheckResult(
@@ -384,32 +364,3 @@ def _missing_message(missing: list[str], total: int) -> str:
     if len(missing) > 3:
         shown += ", ..."
     return f"{len(missing)}/{total} missing ({shown})"
-
-
-def _manifest_validation_error(manifest: Manifest) -> str | None:
-    if not isinstance(manifest.welcome_message, str):
-        return "welcome_message must be a string"
-    if not isinstance(manifest.final_message, str):
-        return "final_message must be a string"
-
-    for exercise in manifest.exercises:
-        if not isinstance(exercise.name, str) or not exercise.name:
-            return (
-                "exercise name must be a non-empty string, "
-                f"got {exercise.name!r}"
-            )
-        if not isinstance(exercise.hint, str):
-            return f"hint for {exercise.name!r} must be a string"
-        if not isinstance(exercise.docs, str):
-            return f"docs for {exercise.name!r} must be a string"
-        if not exercise.path.is_file():
-            return (
-                "exercise path is not a file: "
-                f"{exercise.rel_path or exercise.path}"
-            )
-        if not exercise.check_path.is_file():
-            return (
-                "check path is not a file: "
-                f"{exercise.check_rel_path or exercise.check_path}"
-            )
-    return None

@@ -64,6 +64,20 @@ dev = [
 [project.scripts]
 pythonlings = "pythonlings.cli:main"
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/pythonlings",
+    "/exercises",
+    "/checks",
+    "/solutions",
+    "/info.toml",
+    "/pyproject.toml",
+    "/Readme.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/tests",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["pythonlings"]
 

@@ -6,8 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pythonlings.core.curriculum import init_workspace
-
 FIXTURES = Path(__file__).parent.parent / "fixtures" / "tiny_curriculum"
 
 
@@ -22,25 +20,34 @@ def _run(
     )
 
 
+def _work_with_originals(tmp_path: Path) -> Path:
+    work = tmp_path / "work"
+    shutil.copytree(
+        FIXTURES, work, ignore=shutil.ignore_patterns(".pythonlings")
+    )
+    shutil.copytree(work / "exercises", work / ".pythonlings" / "originals")
+    return work
+
+
 def test_reset_restores_pristine_content_with_yes(tmp_path: Path) -> None:
-    work = init_workspace(tmp_path / "work")
-    target = next((work / "exercises").rglob("variables1.py"))
-    original = target.read_text()
+    work = _work_with_originals(tmp_path)
+    target = work / "exercises" / "passing.py"
+    original = target.read_text(encoding="utf-8")
 
     target.write_text("# scrambled by learner\n", encoding="utf-8")
-    result = _run("--root", str(work), "reset", "variables1", "--yes")
+    result = _run("--root", str(work), "reset", "passing", "--yes")
     assert result.returncode == 0
-    assert target.read_text() == original
+    assert target.read_text(encoding="utf-8") == original
 
 
 def test_reset_without_yes_aborts_on_no(tmp_path: Path) -> None:
-    work = init_workspace(tmp_path / "work")
-    target = next((work / "exercises").rglob("variables1.py"))
+    work = _work_with_originals(tmp_path)
+    target = work / "exercises" / "passing.py"
     target.write_text("scrambled", encoding="utf-8")
 
-    result = _run("--root", str(work), "reset", "variables1", input="n\n")
+    result = _run("--root", str(work), "reset", "passing", input="n\n")
     assert result.returncode == 0
-    assert target.read_text() == "scrambled"
+    assert target.read_text(encoding="utf-8") == "scrambled"
 
 
 def test_reset_does_not_create_original_from_current_file(
@@ -57,7 +64,7 @@ def test_reset_does_not_create_original_from_current_file(
 
     assert result.returncode != 0
     assert "Run 'pythonlings update' first" in result.stderr
-    assert target.read_text() == "# learner edit before reset\n"
+    assert target.read_text(encoding="utf-8") == "# learner edit before reset\n"
 
 
 def test_reset_unknown_exercise_exits_nonzero() -> None:

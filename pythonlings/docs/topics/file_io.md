@@ -8,15 +8,13 @@ This local reference is generated from the official Python documentation and tri
 
 ## Extracted reference
 
-7.2. Reading and Writing Files
+7.2. Reading and writing files
 
 `open()` returns a file object, and is most commonly used with
-two positional arguments and one keyword argument:
-`open(filename, mode, encoding=None)`
+two positional arguments: `open(filename, mode)`
 
 ```python
->>> f = open('workfile', 'w', encoding="utf-8")
-
+>>> f = open('workfile', 'w')
 ```
 
 The first argument is a string containing the filename. The second argument is
@@ -30,10 +28,7 @@ omitted.
 
 Normally, files are opened in text mode, that means, you read and write
 strings from and to the file, which are encoded in a specific encoding.
-If encoding is not specified, the default is platform dependent
-(see `open()`).
-Because UTF-8 is the modern de-facto standard, `encoding="utf-8"` is
-recommended unless you know that you need to use a different encoding.
+If encoding is not specified, the default is UTF-8 (see `open()`).
 Appending a `'b'` to the mode opens the file in binary mode.
 Binary mode data is read and written as `bytes` objects.
 You can not specify encoding when opening file in binary mode.
@@ -48,6 +43,9 @@ reading and writing such files.
 
 It is good practice to use the `with` keyword when dealing
 with file objects. The advantage is that the file is properly closed
+after its suite finishes, even if an exception is raised at some
+point. Using `with` is also much shorter than writing
+equivalent `try`-`finally` blocks:
 
 ## More reference
 
@@ -55,7 +53,7 @@ Source: https://docs.python.org/3/library/io.html#high-level-module-interface
 
 The high-level `open()` interface and its modes.
 
-High-level Module Interface
+High-level module interface
 
 io.DEFAULT_BUFFER_SIZE
 

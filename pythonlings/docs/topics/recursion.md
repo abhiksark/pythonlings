@@ -14,18 +14,17 @@ We can create a function that writes the Fibonacci series to an arbitrary
 boundary:
 
 ```python
->>> def fib(n): # write Fibonacci series less than n
-... """Print a Fibonacci series less than n."""
-... a, b = 0, 1
-... while a < n:
-... print(a, end=' ')
-... a, b = b, a+b
-... print()
+>>> def fib(n):    # write Fibonacci series less than n
+...     """Print a Fibonacci series less than n."""
+...     a, b = 0, 1
+...     while a < n:
+...         print(a, end=' ')
+...         a, b = b, a+b
+...     print()
 ...
 >>> # Now call the function we just defined:
 >>> fib(2000)
 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
-
 ```
 
 The keyword `def` introduces a function definition. It must be
@@ -48,6 +47,7 @@ enclosing functions, then in the global symbol table, and finally in the table
 of built-in names. Thus, global variables and variables of enclosing functions
 cannot be directly assigned a value within a function (unless, for global
 variables, named in a `global` statement, or, for variables of enclosing
+functions, named in a `nonlocal` statement), although they may be
 
 ## More reference
 

@@ -53,7 +53,6 @@ class OutputPanel(Vertical):
         self,
         exercise: Exercise,
         result: RunResult,
-        failures: int = 0,
         completed: int = 0,
         total: int = 0,
         auto_advance_seconds: float | None = None,
@@ -80,13 +79,9 @@ class OutputPanel(Vertical):
             self.query_one("#status", Static).update(
                 "[bold red]Not passing yet[/bold red]"
             )
-            nudge = (
-                self._hint_nudge(exercise)
-                if failures
-                else "Hint available: press F1."
-            )
             self.query_one("#next-step", Static).update(
-                f"Read the details, fix the code, then pause typing.\n{nudge}"
+                "Read the details, fix the code, then pause typing.\n"
+                f"{self._hint_nudge(exercise)}"
             )
             return
         if exercise.is_pending():

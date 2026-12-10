@@ -11,7 +11,7 @@ from pythonlings.core.state import save as save_state
 
 
 def welcome_text() -> str:
-    """The first-launch explainer for the edit/save/advance loop."""
+    """First-launch explainer for the edit-and-advance loop."""
     return (
         "You learn Python here by fixing small broken programs. "
         "The loop is:\n\n"

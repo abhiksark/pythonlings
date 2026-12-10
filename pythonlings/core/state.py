@@ -1,5 +1,4 @@
 # pythonlings/core/state.py
-
 from __future__ import annotations
 
 import json
@@ -27,10 +26,6 @@ class State:
         self.seen_intro = True
         self.last_topic = topic
         self.last_exercise = exercise
-
-    def clear_resume(self) -> None:
-        self.last_topic = None
-        self.last_exercise = None
 
 
 def _state_path(root: Path) -> Path:

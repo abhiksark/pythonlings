@@ -1,11 +1,12 @@
-# mkdocs.yml
 site_name: Pythonlings
 site_url: https://pythonlings.abhik.ai/
 site_description: Python learnings, Rustlings-style, in a terminal TUI.
 repo_url: https://github.com/abhiksark/pythonlings
 repo_name: abhiksark/pythonlings
-edit_uri: edit/main/docs-site/
+edit_uri: edit/dev/docs-site/
 docs_dir: docs-site
+exclude_docs: |
+  AGENTS.md
 
 theme:
   name: material

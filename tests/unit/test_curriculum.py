@@ -25,12 +25,9 @@ def test_init_workspace_copies_curriculum(tmp_path: Path) -> None:
     assert (target / "checks").is_dir()
     assert (target / "solutions").is_dir()
     assert (target / ".pythonlings" / "originals").is_dir()
-    assert (target / ".gitignore").read_text(encoding="utf-8").splitlines() == [
-        ".pythonlings/state.json",
-        ".pythonlings_debug.log",
-        "__pycache__/",
-        "*.pyc",
-    ]
+    assert (target / ".gitignore").read_text(
+        encoding="utf-8"
+    ).splitlines() == curriculum.GITIGNORE_LINES
 
 
 def test_init_workspace_refuses_non_empty_directory(tmp_path: Path) -> None:
@@ -38,12 +35,11 @@ def test_init_workspace_refuses_non_empty_directory(tmp_path: Path) -> None:
     target.mkdir()
     (target / "notes.txt").write_text("keep me", encoding="utf-8")
 
-    try:
+    with pytest.raises(
+        curriculum.WorkspaceError,
+        match="isn't empty and isn't a pythonlings workspace",
+    ):
         curriculum.init_workspace(target)
-    except curriculum.WorkspaceError as exc:
-        assert "isn't empty and isn't a pythonlings workspace" in str(exc)
-    else:
-        raise AssertionError("expected WorkspaceError")
 
 
 def test_force_init_rejects_resolved_curriculum_source(

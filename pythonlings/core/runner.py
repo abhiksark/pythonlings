@@ -1,5 +1,4 @@
 # pythonlings/core/runner.py
-
 from __future__ import annotations
 
 import os
@@ -95,7 +94,7 @@ def run(exercise: Exercise, timeout_s: float = DEFAULT_TIMEOUT_S) -> RunResult:
                 else (e.stderr or "")
             )
             timed_out = True
-        except Exception as e:  # noqa: BLE001 — run() must never raise
+        except Exception as e:  # run() must never raise
             duration = time.monotonic() - start
             exit_code = -1
             stdout = ""

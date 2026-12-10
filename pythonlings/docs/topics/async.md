@@ -8,46 +8,45 @@ This local reference is generated from the official Python documentation and tri
 
 ## Extracted reference
 
-asyncio — Asynchronous I/O — Python 3.14.6 documentation
+`asyncio` — Asynchronous I/O
 
-Navigation
+Hello World!
 
--
-index
+```python
+import asyncio
 
--
-modules |
+async def main():
+    print('Hello ...')
+    await asyncio.sleep(1)
+    print('... World!')
 
--
-next |
+asyncio.run(main())
+```
 
--
-previous |
+asyncio is a library to write concurrent code using
+the async/await syntax.
 
--
+asyncio is used as a foundation for multiple Python asynchronous
+frameworks that provide high-performance network and web-servers,
+database connection libraries, distributed task queues, etc.
 
-- Python »
+asyncio is often a perfect fit for I/O-bound and high-level
+structured network code.
 
--
+See also
 
--
+A conceptual overview of asyncio
 
--
-3.14.6 Documentation »
+Explanation of the fundamentals of asyncio.
 
-- The Python Standard Library »
+asyncio provides a set of high-level APIs to:
 
-- Networking and Interprocess Communication »
+- run Python coroutines concurrently and
+have full control over their execution;
 
-- `asyncio` — Asynchronous I/O
+- perform network IO and IPC;
 
--
-
-|
-
--
-
-Theme
+- control subprocesses;
 
 ## More reference
 
@@ -68,14 +67,13 @@ and then prints “world”:
 >>> import asyncio
 
 >>> async def main():
-... print('hello')
-... await asyncio.sleep(1)
-... print('world')
+...     print('hello')
+...     await asyncio.sleep(1)
+...     print('world')
 
 >>> asyncio.run(main())
 hello
 world
-
 ```
 
 Note that simply calling a coroutine will not schedule it to
@@ -84,14 +82,13 @@ be executed:
 ```python
 >>> main()
 <coroutine object main at 0x1053bb7c8>
-
 ```
 
 To actually run a coroutine, asyncio provides the following mechanisms:
 
--
-
-The `asyncio.run()` function to run the top-level
+- The `asyncio.run()` function to run the top-level
 entry point “main()” function (see the above example.)
 
--
+- Awaiting on a coroutine. The following snippet of code will
+print “hello” after waiting for 1 second, and then print “world”
+after waiting for another 2 seconds:

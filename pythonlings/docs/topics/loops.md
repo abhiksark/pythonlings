@@ -21,12 +21,11 @@ they appear in the sequence. For example (no pun intended):
 >>> # Measure some strings:
 >>> words = ['cat', 'window', 'defenestrate']
 >>> for w in words:
-... print(w, len(w))
+...     print(w, len(w))
 ...
 cat 3
 window 6
 defenestrate 12
-
 ```
 
 Code that modifies a collection while iterating over that same collection can
@@ -37,16 +36,17 @@ over a copy of the collection or to create a new collection:
 # Create a sample collection
 users = {'Hans': 'active', 'Éléonore': 'inactive', '景太郎': 'active'}
 
-# Strategy: Iterate over a copy
+# Strategy:  Iterate over a copy
 for user, status in users.copy().items():
-if status == 'inactive':
-del users[user]
+    if status == 'inactive':
+        del users[user]
 
-# Strategy: Create a new collection
+# Strategy:  Create a new collection
 active_users = {}
 for user, status in users.items():
-if status == 'active':
-active_users[user] = status
+    if status == 'active':
+        active_users[user] = status
+```
 
 ## More reference
 
@@ -60,10 +60,8 @@ The `for` statement is used to iterate over the elements of a sequence
 (such as a string, tuple or list) or other iterable object:
 
 ```python
-
 for_stmt: "for" target_list "in" starred_expression_list ":" suite
-["else" ":" suite]
-
+          ["else" ":" suite]
 ```
 
 The `starred_expression_list` expression is evaluated
@@ -87,9 +85,12 @@ those made in the suite of the for-loop:
 
 ```python
 for i in range(10):
-print(i)
-i = 5 # this will not affect the for-loop
-# because i will be overwritten with the next
-# index in the range
-
+    print(i)
+    i = 5             # this will not affect the for-loop
+                      # because i will be overwritten with the next
+                      # index in the range
 ```
+
+Names in the target list are not deleted when the loop is finished, but if the
+sequence is empty, they will not have been assigned to at all by the loop. Hint:
+the built-in type `range()` represents immutable arithmetic sequences of integers.

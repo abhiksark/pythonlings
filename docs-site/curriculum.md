@@ -44,7 +44,8 @@ a hidden check file, a hint, and a Python documentation link in `info.toml`.
 ```text
 exercises/<topic>/<exercise>.py   # learner-editable code
 checks/<topic>/<exercise>.py      # hidden assertions
-solutions/<exercise>.py           # reference answer
+solutions/<exercise>.py           # reference-solution loader
+solutions/_answers.py             # reference solutions keyed by name
 info.toml                         # order, hints, docs links
 ```
 

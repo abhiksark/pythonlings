@@ -8,46 +8,46 @@ The `re` module searches, matches, and transforms text using regular expressions
 
 ## Extracted reference
 
-re — Regular expression operations — Python 3.14.6 documentation
+`re` — Regular expression operations
 
-Navigation
+Source code: Lib/re/
 
--
-index
+This module provides regular expression matching operations similar to
+those found in Perl.
 
--
-modules |
+Both patterns and strings to be searched can be Unicode strings (`str`)
+as well as 8-bit strings (`bytes`).
+However, Unicode strings and 8-bit strings cannot be mixed:
+that is, you cannot match a Unicode string with a bytes pattern or
+vice-versa; similarly, when asking for a substitution, the replacement
+string must be of the same type as both the pattern and the search string.
 
--
-next |
+Regular expressions use the backslash character (`'\'`) to indicate
+special forms or to allow special characters to be used without invoking
+their special meaning. This collides with Python’s usage of the same
+character for the same purpose in string literals; for example, to match
+a literal backslash, one might have to write `'\\\\'` as the pattern
+string, because the regular expression must be `\\`, and each
+backslash must be expressed as `\\` inside a regular Python string
+literal. Also, please note that any invalid escape sequences in Python’s
+usage of the backslash in string literals now generate a `SyntaxWarning`
+and in the future this will become a `SyntaxError`. This behaviour
+will happen even if it is a valid escape sequence for a regular expression.
 
--
-previous |
+The solution is to use Python’s raw string notation for regular expression
+patterns; backslashes are not handled in any special way in a string literal
+prefixed with `'r'`. So `r"\n"` is a two-character string containing
+`'\'` and `'n'`, while `"\n"` is a one-character string containing a
+newline. Usually patterns will be expressed in Python code using this raw
+string notation.
 
--
+It is important to note that most regular expression operations are available as
+module-level functions and methods on
+compiled regular expressions. The functions are shortcuts
+that don’t require you to compile a regex object first, but miss some
+fine-tuning parameters.
 
-- Python »
-
--
-
--
-
--
-3.14.6 Documentation »
-
-- The Python Standard Library »
-
-- Text Processing Services »
-
-- `re` — Regular expression operations
-
--
-
-|
-
--
-
-Theme
+See also
 
 ## More reference
 
@@ -80,7 +80,6 @@ names with the word `colour`:
 'colour socks and colour shoes'
 >>> p.sub('colour', 'blue socks and red shoes', count=1)
 'colour socks and red shoes'
-
 ```
 
 The `subn()` method does the same work, but returns a 2-tuple containing the
@@ -92,5 +91,6 @@ new string value and the number of replacements that were performed:
 ('colour socks and colour shoes', 2)
 >>> p.subn('colour', 'no colours at all')
 ('no colours at all', 0)
-
 ```
+
+Empty matches are replaced only when they’re not adjacent to a previous empty match.

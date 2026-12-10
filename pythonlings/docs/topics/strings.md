@@ -15,17 +15,11 @@ Strings are immutable
 sequences of Unicode code points. String literals are
 written in a variety of ways:
 
--
+- Single quotes: `'allows embedded "double" quotes'`
 
-Single quotes: `'allows embedded "double" quotes'`
+- Double quotes: `"allows embedded 'single' quotes"`
 
--
-
-Double quotes: `"allows embedded 'single' quotes"`
-
--
-
-Triple quoted: `'''Three single quotes'''`, `"""Three double quotes"""`
+- Triple quoted: `'''Three single quotes'''`, `"""Three double quotes"""`
 
 Triple quoted strings may span multiple lines - all associated whitespace will
 be included in the string literal.
@@ -47,6 +41,12 @@ strings of length 1. That is, for a non-empty string s, `s[0] == s[0:1]`.
 There is also no mutable string type, but `str.join()` or
 `io.StringIO` can be used to efficiently construct strings from
 multiple fragments.
+
+Changed in version 3.3: For backwards compatibility with the Python 2 series, the `u` prefix is
+once again permitted on string literals. It has no effect on the meaning
+of string literals and cannot be combined with the `r` prefix.
+
+class str(*, encoding='utf-8', errors='strict')
 
 ## More reference
 
@@ -73,7 +73,16 @@ expression support in the `re` module).
 str.capitalize()
 
 Return a copy of the string with its first character capitalized and the
-rest lowercased.
+rest lowercased. For example:
+
+```python
+>>> 'PYTHON IS AMAZING'.capitalize()
+'Python is amazing'
+>>> 'ǋemačka starts With a non-ASCII digraph'.capitalize()
+'ǋemačka starts with a non-ascii digraph'
+```
+
+See also `title()`.
 
 Changed in version 3.8: The first character is now put into titlecase rather than uppercase.
 This means that characters like digraphs will only have their first
@@ -85,12 +94,3 @@ Return a casefolded copy of the string. Casefolded strings may be used for
 caseless matching.
 
 Casefolding is similar to lowercasing but more aggressive because it is
-intended to remove all case distinctions in a string. For example, the German
-lowercase letter `'ß'` is equivalent to `"ss"`. Since it is already
-lowercase, `lower()` would do nothing to `'ß'`; `casefold()`
-converts it to `"ss"`.
-For example:
-
-```python
->>> 'straße'.lower()
-'straße'

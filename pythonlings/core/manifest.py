@@ -37,12 +37,6 @@ class Manifest:
                 return ex
         raise KeyError(name)
 
-    def index_of(self, name: str) -> int:
-        for i, ex in enumerate(self.exercises):
-            if ex.name == name:
-                return i
-        raise KeyError(name)
-
     def topics(self) -> list[str]:
         """Topic names in first-appearance order."""
         return list(dict.fromkeys(ex.topic for ex in self.exercises))
@@ -191,7 +185,6 @@ def load(root: Path) -> Manifest:
                 docs=docs,
                 root=root,
                 rel_path=rel_path,
-                check_rel_path=check_rel,
             )
         )
 
