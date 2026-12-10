@@ -4,6 +4,51 @@
 All notable changes to this project are documented here. Pythonlings follows
 Semantic Versioning.
 
+## [0.5.0a1] - 2026-12-10
+
+### Added
+
+- **Safe auto-advance countdown in the TUI:** When checks pass while
+  `# I AM NOT DONE` is still present, the TUI now starts a 5-second countdown
+  before stripping the marker and advancing to the next exercise. Resuming
+  editing cancels the countdown; removing the marker manually still advances
+  immediately.
+- **TUI reset confirmation modal (`F2`):** Pressing `F2` now asks for
+  confirmation (`Y` to reset, `N` or `Esc` to cancel) while pausing queued
+  saves, in-flight check completion, and auto-advance. Reset now stages
+  replacements atomically and surfaces readable error notifications if a
+  snapshot is missing or unreadable.
+- **Ruff lint and formatting CI gate:** `ruff check .` and
+  `ruff format --check .` are now enforced across production code, scripts, and
+  tests in CI.
+
+### Changed
+
+- Materialized readable teaching-quality reference solutions for `variables1`–
+  `variables10` and `strings1`–`strings10` directly in `solutions/` while
+  keeping `solutions/_answers.py` intact for the wider migration.
+- Added actionable, beginner-facing assertion messages across `itertools`,
+  `enums`, `pathlib`, `oop_advanced`, `classes`, `functional`, `datetime`,
+  `json`, `dataclasses`, and `generators` checks.
+- Referenced `Exercise.DONE_MARKER` consistently across CLI, welcome screen,
+  and output-panel copy.
+- Simplified CLI/TUI code paths, removed dead code and obsolete planning/review
+  artifacts, scoped `pyproject.toml` sdist includes, excluded `AGENTS.md` from
+  the published MkDocs site, and synced `Readme.md`, `RELEASE.md`, and
+  `docs-site/`.
+- Pinned the CI Python 3.9 Ubuntu job to `ubuntu-24.04`.
+
+### Fixed
+
+- Fixed `scripts/fetch_python_docs.py` to skip Sphinx navigation chrome,
+  preserve code-block indentation, and close truncated Markdown fences, and
+  regenerated all 31 bundled local reference snippets under `pythonlings/docs/`.
+- Persisted reverted editor text before leaving a screen in the TUI.
+- Contained unreadable or invalid-UTF-8 exercise files cleanly across both CLI
+  and TUI without tracebacks.
+- Rejected `pythonlings init --force` targeting the resolved curriculum source
+  before mutating any files.
+
 ## [0.4.4] - 2026-08-21
 
 ### Fixed

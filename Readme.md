@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/branding/pythonlings-banner.gif" alt="Pythonlings: a broken Python exercise is filled in, its I AM NOT DONE marker is removed, and its checks pass." width="100%">
+  <img src="https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/branding/pythonlings-banner.gif" alt="Pythonlings: a broken Python exercise is filled in, its I AM NOT DONE marker is removed, and its checks pass." width="100%">
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ rerun as you type and advance you to the next one. That's the whole loop.
 
 Status: alpha. Published on PyPI as `pythonlings`.
 
-![Coding screen](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/coding-screen.png)
+![Coding screen](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/coding-screen.png)
 
 ## Highlights
 
@@ -138,7 +138,7 @@ complete.
 
 ## Demo
 
-![Pythonlings terminal demo](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/demos/pythonlings-demo.gif)
+![Pythonlings terminal demo](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/demos/pythonlings-demo.gif)
 
 The demo is generated from [docs/demo.tape](https://github.com/abhiksark/pythonlings/blob/main/docs/demo.tape). See
 [docs/DEMO_GIF.md](https://github.com/abhiksark/pythonlings/blob/main/docs/DEMO_GIF.md) to regenerate it with
@@ -148,7 +148,7 @@ path.
 
 ## Interface
 
-![Topic picker](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/topic-picker.png)
+![Topic picker](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/topic-picker.png)
 
 | Key | Action |
 |---|---|
@@ -161,7 +161,7 @@ path.
 | `Esc` | Close docs, cancel reset, or quit from main screens |
 | `Ctrl+Q` | Quit |
 
-![Local docs reference](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/docs-reference.png)
+![Local docs reference](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/docs-reference.png)
 
 ## Project Layout
 
