@@ -16,7 +16,7 @@ assert raised, "validate_username(42) should raise TypeError"
 raised = False
 try:
     validate_username("ab")
-except ValueError as e:
+except ValueError:
     raised = True
 assert raised, "validate_username('ab') should raise ValueError"
 

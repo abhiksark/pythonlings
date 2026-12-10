@@ -8,46 +8,45 @@ Dataclasses generate common class methods for data-focused classes.
 
 ## Extracted reference
 
-dataclasses — Data Classes — Python 3.14.6 documentation
+`dataclasses` — Data Classes
 
-Navigation
+Source code: Lib/dataclasses.py
 
--
-index
+This module provides a decorator and functions for automatically
+adding generated special methods such as `__init__()` and
+`__repr__()` to user-defined classes. It was originally described
+in PEP 557.
 
--
-modules |
+The member variables to use in these generated methods are defined
+using PEP 526 type annotations. For example, this code:
 
--
-next |
+```python
+from dataclasses import dataclass
 
--
-previous |
+@dataclass
+class InventoryItem:
+    """Class for keeping track of an item in inventory."""
+    name: str
+    unit_price: float
+    quantity_on_hand: int = 0
 
--
+    def total_cost(self) -> float:
+        return self.unit_price * self.quantity_on_hand
+```
 
-- Python »
+will add, among other things, a `__init__()` that looks like:
 
--
+```python
+def __init__(self, name: str, unit_price: float, quantity_on_hand: int = 0):
+    self.name = name
+    self.unit_price = unit_price
+    self.quantity_on_hand = quantity_on_hand
+```
 
--
+Note that this method is automatically added to the class: it is not
+directly specified in the `InventoryItem` definition shown above.
 
--
-3.14.6 Documentation »
-
-- The Python Standard Library »
-
-- Python Runtime Services »
-
-- `dataclasses` — Data Classes
-
--
-
-|
-
--
-
-Theme
+Added in version 3.7.
 
 ## More reference
 
@@ -64,22 +63,21 @@ of the class:
 ```python
 class Dog:
 
-kind = 'canine' # class variable shared by all instances
+    kind = 'canine'         # class variable shared by all instances
 
-def __init__(self, name):
-self.name = name # instance variable unique to each instance
+    def __init__(self, name):
+        self.name = name    # instance variable unique to each instance
 
 >>> d = Dog('Fido')
 >>> e = Dog('Buddy')
->>> d.kind # shared by all dogs
+>>> d.kind                  # shared by all dogs
 'canine'
->>> e.kind # shared by all dogs
+>>> e.kind                  # shared by all dogs
 'canine'
->>> d.name # unique to d
+>>> d.name                  # unique to d
 'Fido'
->>> e.name # unique to e
+>>> e.name                  # unique to e
 'Buddy'
-
 ```
 
 As discussed in A Word About Names and Objects, shared data can have possibly surprising
@@ -91,7 +89,8 @@ instances:
 ```python
 class Dog:
 
-tricks = [] # mistaken use of a class variable
+    tricks = []             # mistaken use of a class variable
 
-def __init__(self, name):
-self.name = name
+    def __init__(self, name):
+        self.name = name
+```

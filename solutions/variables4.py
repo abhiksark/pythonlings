@@ -1,2 +1,4 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/variables4.py
+score = 0
+score = 20
+score = 42

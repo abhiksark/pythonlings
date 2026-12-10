@@ -26,6 +26,7 @@ The generated files live under:
 
 ```text
 pythonlings/docs/index.json
+pythonlings/docs/NOTICE.md
 pythonlings/docs/topics/
 ```
 

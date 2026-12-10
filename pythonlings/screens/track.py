@@ -1,6 +1,7 @@
 # pythonlings/screens/track.py
 from __future__ import annotations
 
+from rich.markup import escape
 from textual import events
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -10,14 +11,18 @@ from textual.timer import Timer
 from textual.widgets import Footer, Header, TextArea
 
 from pythonlings.core.exercise import Exercise, RunResult
+from pythonlings.core.reset import ResetError, restore
 from pythonlings.core.runner import run as run_exercise
-from pythonlings.core.state import completed_count, next_pending, save as save_state
+from pythonlings.core.state import completed_count, next_pending
+from pythonlings.core.state import save as save_state
+from pythonlings.screens.reset import ResetConfirmScreen
 from pythonlings.widgets.editor_pane import EditorPane
 from pythonlings.widgets.exercise_tree import ExerciseTree
 from pythonlings.widgets.output_panel import OutputPanel
 from pythonlings.widgets.progress import ProgressBar
 
 _DEBOUNCE_SECONDS = 0.6
+_AUTO_ADVANCE_SECONDS = 5
 _FULL_FOOTER_WIDTH = 70
 
 
@@ -52,8 +57,10 @@ def celebration_message(total: int) -> str:
     return (
         f"🎉  You finished all {total} pythonlings exercises! 🎉\n\n"
         "That's the whole curriculum — nicely done.\n"
-        f"Share it: \"I just completed all {total} pythonlings Python exercises 🎉\"\n"
-        "If pythonlings helped, a ⭐ on GitHub or a contribution is hugely appreciated.\n\n"
+        f'Share it: "I just completed all {total} '
+        'pythonlings Python exercises 🎉"\n'
+        "If pythonlings helped, a ⭐ on GitHub "
+        "or a contribution is hugely appreciated.\n\n"
         "Press Ctrl+Q to quit, or F4 to revisit topics."
     )
 
@@ -68,7 +75,7 @@ class TrackScreen(Screen[None]):
         Binding("f4", "topics", "Topics"),
         Binding("f5", "docs", "Docs"),
         Binding("escape", "quit", "Quit", priority=True),
-        Binding("ctrl+q", "quit", "Quit"),
+        Binding("ctrl+q", "quit", "Quit", priority=True),
     ]
 
     def __init__(self, topic: str, start_exercise: str | None = None) -> None:
@@ -76,8 +83,16 @@ class TrackScreen(Screen[None]):
         self.topic = topic
         self._start_exercise = start_exercise
         self._save_timer: Timer | None = None
-        self._loaded_text = ""
-        self._failure_counts: dict[str, int] = {}
+        self._advance_timer: Timer | None = None
+        self._advance_remaining = 0
+        self._advance_exercise: Exercise | None = None
+        self._advance_text = ""
+        self._persisted_text = ""
+        self._run_id = 0
+        self._confirming_reset = False
+        self._deferred_result: tuple[Exercise, RunResult, str, int] | None = (
+            None
+        )
         self.current: str | None = None
 
     def compose(self) -> ComposeResult:
@@ -104,23 +119,24 @@ class TrackScreen(Screen[None]):
         self._run_current()
         self.query_one(EditorPane).focus_editor()
 
-    # --- helpers ---------------------------------------------------------
-
     def _exercises(self) -> list[Exercise]:
         return self.app.manifest.exercises_in(self.topic)
 
     def _initial_exercise(self) -> str | None:
-        names = {ex.name for ex in self._exercises()}
+        exercises = self._exercises()
+        names = {ex.name for ex in exercises}
         if (
             self._start_exercise in names
             and self._start_exercise not in self.app.state.completed
         ):
             return self._start_exercise
-        return next_pending(self._exercises(), self.app.state.completed)
+        return next_pending(exercises, self.app.state.completed)
 
     def _render_state(self) -> None:
         exs = self._exercises()
-        done = sum(1 for ex in exs if ex.name in self.app.state.completed)
+        done = completed_count(
+            (ex.name for ex in exs), self.app.state.completed
+        )
         all_exercises = self.app.manifest.exercises
         overall_done = completed_count(
             (ex.name for ex in all_exercises), self.app.state.completed
@@ -134,7 +150,9 @@ class TrackScreen(Screen[None]):
 
     def _progress_counts(self) -> tuple[int, int]:
         exs = self._exercises()
-        done = sum(1 for ex in exs if ex.name in self.app.state.completed)
+        done = completed_count(
+            (ex.name for ex in exs), self.app.state.completed
+        )
         return done, len(exs)
 
     def _exercise(self, name: str) -> Exercise:
@@ -144,74 +162,107 @@ class TrackScreen(Screen[None]):
         raise KeyError(name)
 
     def _load_current(self) -> None:
+        """Load `self.current` into the editor, resetting per-exercise state."""
         if self.current is None:
             return
         if self._save_timer is not None:
             self._save_timer.stop()
             self._save_timer = None
+        self._stop_advance_timer()
         self.query_one(OutputPanel).reset_hint()
         pane = self.query_one(EditorPane)
         pane.load_exercise(self._exercise(self.current))
-        self._loaded_text = pane.text
-        self._failure_counts[self.current] = 0
+        self._persisted_text = pane.text
         self._record_resume(self.current)
 
     def _record_resume(self, exercise: str | None) -> None:
         self.app.state.record_resume(self.topic, exercise)
         save_state(self.app.root, self.app.state)
 
-    # --- auto-save / run loop -------------------------------------------
-
     def on_text_area_changed(self, event: TextArea.Changed) -> None:
+        """Restart the save/run debounce timer on each real editor edit."""
         if event.text_area is not self.query_one("#code", TextArea):
             return
-        if self.query_one(EditorPane).text == self._loaded_text:
+        if self.query_one(EditorPane).text == self._persisted_text:
             return
+        self._stop_advance_timer()
         if self._save_timer is not None:
             self._save_timer.stop()
-        self._save_timer = self.set_timer(_DEBOUNCE_SECONDS, self._flush_and_run)
+        self._save_timer = self.set_timer(
+            _DEBOUNCE_SECONDS,
+            self._flush_and_run,
+            pause=self._confirming_reset,
+        )
 
     def _flush_and_run(self) -> None:
         self._save_timer = None
         if self.current is None:
             return
         ex = self._exercise(self.current)
-        ex.path.write_text(self.query_one(EditorPane).text, encoding="utf-8")
+        text = self.query_one(EditorPane).text
+        ex.path.write_text(text, encoding="utf-8")
+        self._persisted_text = text
         self._run_current()
 
     def _run_current(self) -> None:
         if self.current is None:
             return
         ex = self._exercise(self.current)
+        checked_text = self.query_one(EditorPane).text
+        self._run_id += 1
+        run_id = self._run_id
         completed, total = self._progress_counts()
         self.query_one(OutputPanel).render_running(ex, completed, total)
         self.run_worker(
-            lambda: self._run_blocking(ex), exclusive=True, thread=True
+            lambda: self._run_blocking(ex, checked_text, run_id),
+            exclusive=True,
+            thread=True,
         )
 
-    def _run_blocking(self, exercise: Exercise) -> None:
+    def _run_blocking(
+        self, exercise: Exercise, checked_text: str, run_id: int
+    ) -> None:
         result = run_exercise(exercise)
-        self.app.call_from_thread(self._apply_result, exercise, result)
+        self.app.call_from_thread(
+            self._apply_result, exercise, result, checked_text, run_id
+        )
 
-    def _apply_result(self, exercise: Exercise, result: RunResult) -> None:
+    def _apply_result(
+        self,
+        exercise: Exercise,
+        result: RunResult,
+        checked_text: str,
+        run_id: int,
+    ) -> None:
+        """Render a check result and advance once it's fully passed."""
         if not self.is_attached:
-            return  # the track screen was popped while a run was in flight
-        if exercise.name != self.current:
             return
-        if result.exit_code != 0 or result.timed_out:
-            self._failure_counts[exercise.name] = (
-                self._failure_counts.get(exercise.name, 0) + 1
-            )
-        else:
-            self._failure_counts[exercise.name] = 0
+        if (
+            exercise.name != self.current
+            or run_id != self._run_id
+            or self.query_one(EditorPane).text != checked_text
+        ):
+            return
+        if self._confirming_reset:
+            self._deferred_result = (exercise, result, checked_text, run_id)
+            return
+        checks_ok = result.exit_code == 0 and not result.timed_out
+        auto_advance = (
+            checks_ok and exercise.strip_marker(checked_text) != checked_text
+        )
         completed, total = self._progress_counts()
         self.query_one(OutputPanel).render_result(
             exercise,
             result,
-            failures=self._failure_counts.get(exercise.name, 0),
             completed=completed,
             total=total,
+            auto_advance_seconds=_AUTO_ADVANCE_SECONDS
+            if auto_advance
+            else None,
         )
+        if auto_advance:
+            self._schedule_auto_advance(exercise, checked_text)
+            return
         if not result.passed:
             return
         self.app.state.mark_done(exercise.name)
@@ -233,24 +284,94 @@ class TrackScreen(Screen[None]):
         self._load_current()
         self._run_current()
 
-    # --- actions ---------------------------------------------------------
+    def _schedule_auto_advance(
+        self, exercise: Exercise, checked_text: str
+    ) -> None:
+        """Start the countdown that strips the marker once checks pass."""
+        self._stop_advance_timer()
+        self._advance_exercise = exercise
+        self._advance_text = checked_text
+        self._advance_remaining = _AUTO_ADVANCE_SECONDS
+        self._advance_timer = self.set_interval(1.0, self._tick_advance)
+
+    def _stop_advance_timer(self) -> None:
+        """Cancel any pending auto-advance countdown, e.g. on a resumed edit."""
+        if self._advance_timer is not None:
+            self._advance_timer.stop()
+            self._advance_timer = None
+        self._advance_exercise = None
+        self._advance_text = ""
+
+    def _tick_advance(self) -> None:
+        """Decrement the countdown each second, firing the advance at zero."""
+        if self._confirming_reset:
+            return
+        self._advance_remaining -= 1
+        exercise, checked_text = self._advance_exercise, self._advance_text
+        if self._advance_remaining <= 0:
+            self._stop_advance_timer()
+            if exercise is not None:
+                self._auto_advance(exercise, checked_text)
+            return
+        if self.is_attached:
+            self.query_one(OutputPanel).update_countdown(
+                self._advance_remaining
+            )
+
+    def _auto_advance(self, exercise: Exercise, checked_text: str) -> None:
+        """Strip the marker and rerun if the checked text is still current."""
+        if not self.is_attached or exercise.name != self.current:
+            return
+        pane = self.query_one(EditorPane)
+        if pane.text != checked_text:
+            return
+        stripped = exercise.strip_marker(checked_text)
+        if stripped == checked_text:
+            return
+        self._persisted_text = stripped
+        pane.set_text(stripped)
+        exercise.path.write_text(stripped, encoding="utf-8")
+        self._run_current()
 
     def action_toggle_hint(self) -> None:
         if self.current is None:
             return
-        self.query_one(OutputPanel).toggle_hint(self._exercise(self.current).hint)
+        self.query_one(OutputPanel).toggle_hint(
+            self._exercise(self.current).hint
+        )
 
     def action_reset(self) -> None:
-        from pythonlings.core.reset import restore
-
         if self.current is None:
             return
+        # Keep queued edits and checks from changing the exercise mid-prompt.
+        self._confirming_reset = True
         if self._save_timer is not None:
-            self._save_timer.stop()
-            self._save_timer = None
-        restore(self.app.root, self._exercise(self.current))
-        self._load_current()
-        self._run_current()
+            self._save_timer.pause()
+        self.app.push_screen(
+            ResetConfirmScreen(self.current), self._finish_reset
+        )
+
+    def _finish_reset(self, confirmed: bool | None) -> None:
+        self._confirming_reset = False
+        deferred, self._deferred_result = self._deferred_result, None
+        if confirmed and self.current is not None:
+            try:
+                restore(self.app.root, self._exercise(self.current))
+            except ResetError as exc:
+                self.notify(
+                    escape(str(exc)),
+                    title="Reset failed",
+                    severity="error",
+                    timeout=8,
+                )
+            else:
+                self._load_current()
+                self._run_current()
+                return
+        if self._save_timer is not None:
+            self._save_timer.resume()
+        if deferred is not None:
+            self._apply_result(*deferred)
 
     def action_toggle_list(self) -> None:
         tree = self.query_one(ExerciseTree)
@@ -276,10 +397,14 @@ class TrackScreen(Screen[None]):
         self.app.exit(0)
 
     def _flush_pending(self) -> None:
+        """Write out an unsaved edit before leaving the screen."""
+        self._stop_advance_timer()
         if self._save_timer is not None:
             self._save_timer.stop()
             self._save_timer = None
             if self.current is not None:
+                text = self.query_one(EditorPane).text
                 self._exercise(self.current).path.write_text(
-                    self.query_one(EditorPane).text, encoding="utf-8"
+                    text, encoding="utf-8"
                 )
+                self._persisted_text = text

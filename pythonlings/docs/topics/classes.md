@@ -19,15 +19,14 @@ The simplest form of class definition looks like this:
 
 ```python
 class ClassName:
-<statement-1>
-.
-.
-.
-<statement-N>
-
+    <statement-1>
+    .
+    .
+    .
+    <statement-N>
 ```
 
-Class definitions, like function definitions (`def` statements) must be
+Class definitions, like function definitions (`def` statements), must be
 executed before they have any effect. (You could conceivably place a class
 definition in a branch of an `if` statement, or inside a function.)
 
@@ -48,6 +47,7 @@ created by the class definition; we’ll learn more about class objects in the
 next section. The original local scope (the one in effect just before the class
 definition was entered) is reinstated, and the class object is bound here to the
 class name given in the class definition header (`ClassName` in the
+example).
 
 ## More reference
 

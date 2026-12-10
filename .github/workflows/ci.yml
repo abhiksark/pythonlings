@@ -6,6 +6,20 @@ on:
   pull_request:
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install development dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Check lint with Ruff
+        run: ruff check .
+      - name: Check formatting with Ruff
+        run: ruff format --check .
+
   test:
     name: ${{ matrix.os }} py${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
@@ -20,7 +34,14 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        exclude:
+          # setup-python ships no 3.9 build for Ubuntu 26.04, so 3.9
+          # runs on 24.04 below. Drop both when the 3.9 floor is raised.
+          - os: ubuntu-latest
+            python-version: "3.9"
         include:
+          - os: ubuntu-24.04
+            python-version: "3.9"
           # Windows and macOS at the supported floor and ceiling. Console
           # encoding and path handling are where they diverge from Linux, and
           # both sit on the CLI's hot path -- a check prints "<name> ✓", so the
@@ -37,8 +58,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
-      - run: pytest -v
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -v
       - run: pythonlings --root tests/fixtures/passing_curriculum verify
       - run: python -m pip install build
       - run: python -m build

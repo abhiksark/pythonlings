@@ -1,104 +1,84 @@
 # tests/unit/test_reset.py
+from __future__ import annotations
 
 from pathlib import Path
 
 import pytest
 
-from pythonlings.core.curriculum import init_workspace
 from pythonlings.core.exercise import Exercise
-from pythonlings.core.manifest import load
-from pythonlings.core.reset import ResetError, restore, snapshot
+from pythonlings.core.reset import ResetError, original_path, restore
 
 
-def _ex(tmp_path: Path, contents: str) -> Exercise:
-    file = tmp_path / "ex.py"
-    file.write_text(contents, encoding="utf-8")
+def _ex(
+    root: Path,
+    content: str,
+    *,
+    name: str = "ex1",
+    rel_path: Path | None = Path("exercises/variables/ex1.py"),
+) -> Exercise:
+    path = root / rel_path if rel_path is not None else root / f"{name}.py"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
     return Exercise(
-        name="ex",
-        path=file,
-        check_path=tmp_path / "check.py",
-        topic="t",
+        name=name,
+        path=path,
+        check_path=root / "checks" / f"{name}.py",
+        topic="variables",
         hint="",
+        root=root,
+        rel_path=rel_path,
     )
 
 
-def test_snapshot_copies_file_to_pythonlings_originals(tmp_path: Path) -> None:
-    ex = _ex(tmp_path, "original content\n")
-    snapshot(tmp_path, ex)
-    snap = tmp_path / ".pythonlings" / "originals" / "ex.py"
-    assert snap.exists()
-    assert snap.read_text() == "original content\n"
+def test_original_path_mirrors_topic_structure(tmp_path: Path) -> None:
+    ex = _ex(tmp_path, "x = 1\n")
+    assert (
+        original_path(tmp_path, ex)
+        == tmp_path / ".pythonlings" / "originals" / "variables" / "ex1.py"
+    )
 
 
-def test_snapshot_does_not_overwrite_existing(tmp_path: Path) -> None:
-    ex = _ex(tmp_path, "first\n")
-    snapshot(tmp_path, ex)
-    ex.path.write_text("modified\n", encoding="utf-8")
-    snapshot(tmp_path, ex)  # second call should be a no-op
-    snap = tmp_path / ".pythonlings" / "originals" / "ex.py"
-    assert snap.read_text() == "first\n"
+def test_original_path_falls_back_to_exercise_name(tmp_path: Path) -> None:
+    ex = _ex(tmp_path, "x = 1\n", name="topic_a_ex1", rel_path=None)
+    assert (
+        original_path(tmp_path, ex)
+        == tmp_path / ".pythonlings" / "originals" / "topic_a_ex1.py"
+    )
 
 
-def test_restore_writes_snapshot_back_to_exercise(tmp_path: Path) -> None:
-    ex = _ex(tmp_path, "pristine\n")
-    snapshot(tmp_path, ex)
-    ex.path.write_text("learner edits\n", encoding="utf-8")
+def test_restore_writes_pristine_original_back_to_exercise(
+    tmp_path: Path,
+) -> None:
+    ex = _ex(tmp_path, "# learner edit\n")
+    snap = original_path(tmp_path, ex)
+    snap.parent.mkdir(parents=True, exist_ok=True)
+    snap.write_text("# pristine\n", encoding="utf-8")
 
     restore(tmp_path, ex)
-    assert ex.path.read_text() == "pristine\n"
+
+    assert ex.path.read_text(encoding="utf-8") == "# pristine\n"
 
 
 def test_restore_raises_when_no_snapshot(tmp_path: Path) -> None:
-    ex = _ex(tmp_path, "no snapshot taken")
+    ex = _ex(tmp_path, "no snapshot taken\n")
     with pytest.raises(ResetError, match="snapshot"):
         restore(tmp_path, ex)
 
 
-def test_snapshot_keys_on_exercise_name_not_filename(tmp_path: Path) -> None:
-    # Two exercises with the same filename in different topic subdirs must
-    # snapshot to distinct files (regression: previously keyed on
-    # path.name, causing silent collision).
-    (tmp_path / "exercises" / "variables").mkdir(parents=True)
-    (tmp_path / "exercises" / "functions").mkdir(parents=True)
+def test_restore_preserves_edits_if_replacement_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ex = _ex(tmp_path, "learner edits\n")
+    snap = original_path(tmp_path, ex)
+    snap.parent.mkdir(parents=True, exist_ok=True)
+    snap.write_text("pristine\n", encoding="utf-8")
 
-    a_path = tmp_path / "exercises" / "variables" / "utils.py"
-    b_path = tmp_path / "exercises" / "functions" / "utils.py"
-    a_path.write_text("variables-version\n", encoding="utf-8")
-    b_path.write_text("functions-version\n", encoding="utf-8")
+    def deny_replace(self: Path, target: Path) -> None:
+        raise PermissionError("exercise file is locked")
 
-    a = Exercise(
-        name="variables_utils",
-        path=a_path,
-        check_path=tmp_path / "checks" / "variables_utils.py",
-        topic="variables",
-        hint="",
-    )
-    b = Exercise(
-        name="functions_utils",
-        path=b_path,
-        check_path=tmp_path / "checks" / "functions_utils.py",
-        topic="functions",
-        hint="",
-    )
+    monkeypatch.setattr(Path, "replace", deny_replace)
+    with pytest.raises(ResetError, match="exercise file is locked"):
+        restore(tmp_path, ex)
 
-    snapshot(tmp_path, a)
-    snapshot(tmp_path, b)
-
-    originals = tmp_path / ".pythonlings" / "originals"
-    assert (originals / "variables_utils.py").read_text() == "variables-version\n"
-    assert (originals / "functions_utils.py").read_text() == "functions-version\n"
-
-
-def test_restore_uses_pristine_originals_not_current_file(tmp_path: Path) -> None:
-    root = init_workspace(tmp_path / "workspace")
-    manifest = load(root)
-    exercise = manifest.exercises[0]
-    original = root / ".pythonlings" / "originals" / exercise.rel_path.relative_to(
-        "exercises"
-    )
-    pristine = original.read_text(encoding="utf-8")
-    exercise.path.write_text("# corrupted user edit\n", encoding="utf-8")
-
-    restore(root, exercise)
-
-    assert exercise.path.read_text(encoding="utf-8") == pristine
+    assert ex.path.read_text(encoding="utf-8") == "learner edits\n"
+    assert set(ex.path.parent.iterdir()) == {ex.path}

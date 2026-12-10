@@ -9,22 +9,22 @@ Pythonlings follows a tight edit-check-advance loop. Here is what happens at eac
 ## The Learner Loop
 
 1. **Open the next pending exercise** — the TUI shows the first incomplete exercise in the curriculum.
-2. **Edit the broken code** — fix the intentional mistake directly in the built-in editor (or any external editor you prefer).
-3. **Checks rerun automatically** — roughly 0.6 s after you stop typing, Pythonlings re-evaluates the exercise in a fresh subprocess. There is no filesystem watcher; the debounce fires inside the TUI editor.
-4. **Remove the `# I AM NOT DONE` marker** — the marker is your explicit "I'm finished" signal. Passing checks alone does not advance the exercise (see below).
-5. **Advance** — once checks are green *and* the marker is gone, the exercise is marked complete and the TUI moves to the next one.
+2. **Edit the broken code** — fix the intentional mistake directly in the built-in editor. If you use an external editor, save the file and run `pythonlings run <name>` to check it manually.
+3. **Checks rerun automatically** — roughly 0.6 s after you stop typing in the built-in editor, Pythonlings re-evaluates the exercise in a fresh subprocess. There is no filesystem watcher, so external saves do not trigger this automatic check.
+4. **Clear the `# I AM NOT DONE` marker** — once checks pass in the built-in editor, a 5-second countdown automatically clears `# I AM NOT DONE` and advances (keep editing to cancel, or delete the marker yourself to advance right away).
+5. **Advance** — once checks are green *and* the marker is gone, the exercise is marked complete and the TUI opens the next one.
 
 ---
 
 ## The `# I AM NOT DONE` Marker
 
-Every exercise file begins with the comment:
+Every exercise file includes the comment:
 
 ```python
 # I AM NOT DONE
 ```
 
-You must delete this line to finish the exercise. This is intentional: it prevents an accidental fix (or a pre-written solution) from silently skipping an exercise before you have thought it through. The marker is your deliberate "I understand this and I'm moving on" confirmation.
+In the TUI, passing checks starts a 5-second countdown before stripping the marker so you have a moment to inspect your solution or keep experimenting. When running checks from the CLI (`pythonlings run <name>`), you must delete `# I AM NOT DONE` yourself before the exercise counts as complete.
 
 ---
 
@@ -33,28 +33,47 @@ You must delete this line to finish the exercise. This is intentional: it preven
 **Broken exercise** (`exercises/variables/variables1.py`):
 
 ```python
+# Exercise: Variables 1
+# ----------------------
 # I AM NOT DONE
+#
+# Replace each ??? with a value of the right type:
+#   a -> int 0,  b -> float 0.0,  c -> empty string
 
-# Assign the integer 42 to the variable `answer`.
-answer = "forty-two"
+a = ???
+b = ???
+c = ???
 ```
 
-The hidden check (`checks/variables/variables1.py`) does something like:
+The hidden check (`checks/variables/variables1.py`) asserts the expected types and values:
 
 ```python
-assert answer == 42, f"Expected 42, got {answer!r}"
+assert isinstance(a, int), "a should be an integer"
+assert isinstance(b, float), "b should be a float"
+assert isinstance(c, str), "c should be a string"
+assert a == 0, "a should be 0 — the default value from the exercise"
+assert b == 0.0, "b should be 0.0 — a float, not an int"
+assert c == "", "c should be an empty string"
+print("variables1 ✓")
 ```
 
-Running with the code above, the check fails. Fix the exercise:
+With the starter `???` placeholders, the exercise fails with a `SyntaxError`. Fix the values:
 
 **Fixed exercise:**
 
 ```python
-# Assign the integer 42 to the variable `answer`.
-answer = 42
+# Exercise: Variables 1
+# ----------------------
+#
+# Replace each ??? with a value of the right type:
+#   a -> int 0,  b -> float 0.0,  c -> empty string
+
+a = 0
+b = 0.0
+c = ""
 ```
 
-Note that `# I AM NOT DONE` has been removed. Now the check passes *and* the marker is gone, so Pythonlings marks `variables1` complete and opens the next exercise.
+Once the check passes and `# I AM NOT DONE` is cleared (automatically after the TUI countdown or manually), Pythonlings marks `variables1` complete and opens the next exercise.
 
 ---
 
@@ -72,4 +91,4 @@ Progress lives in your learner workspace, not in the Pythonlings package:
 <workspace>/.pythonlings/state.json
 ```
 
-The file is written atomically (write to a temp file, then rename), and a `.bak` copy is kept so Pythonlings can recover if `state.json` is ever corrupted. The workspace itself is created by `pythonlings init`.
+The file is written atomically (write to a temp file, then rename), and a `.bak` copy is kept so Pythonlings can recover if `state.json` is ever corrupted. By default, Pythonlings creates your workspace at `~/.pythonlings` on first run (override with `PYTHONLINGS_HOME` or `pythonlings init --path <dir>`).

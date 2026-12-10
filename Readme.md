@@ -1,6 +1,5 @@
-<!-- Readme.md -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/branding/pythonlings-banner.gif" alt="Pythonlings: a broken Python exercise is filled in, its I AM NOT DONE marker is removed, and its checks pass." width="100%">
+  <img src="https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/branding/pythonlings-banner.gif" alt="Pythonlings: a broken Python exercise is filled in, its I AM NOT DONE marker is removed, and its checks pass." width="100%">
 </p>
 
 <p align="center">
@@ -8,7 +7,7 @@
   <a href="https://pypi.org/project/pythonlings/"><img src="https://img.shields.io/pypi/pyversions/pythonlings" alt="Supported Python versions"></a>
   <a href="https://github.com/abhiksark/pythonlings/actions/workflows/ci.yml"><img src="https://github.com/abhiksark/pythonlings/actions/workflows/ci.yml/badge.svg" alt="Continuous integration status"></a>
   <a href="https://pypi.org/project/pythonlings/"><img src="https://img.shields.io/pypi/dm/pythonlings" alt="Monthly PyPI downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT license"></a>
+  <a href="https://github.com/abhiksark/pythonlings/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT license"></a>
 </p>
 
 Documentation: [pythonlings.abhik.ai](https://pythonlings.abhik.ai/)
@@ -16,10 +15,10 @@ Documentation: [pythonlings.abhik.ai](https://pythonlings.abhik.ai/)
 **Learn Python by fixing tiny broken programs.**
 
 Pythonlings helps you learn Python by fixing small broken programs and watching
-checks rerun as you type. It is built for beginner Python practice, coding
-practice, and self-paced Python tutorial workflows: 292 exercises, hidden
-pytest-style checks, a live Textual editor, progressive hints, and bundled
-Python documentation snippets so learners can work without leaving the terminal.
+checks rerun as you type. It is built for beginner Python practice and
+self-paced tutorial workflows: 292 exercises, hidden `assert`-based checks, a
+live Textual editor, progressive hints, and bundled Python documentation
+snippets so learners can work without leaving the terminal.
 
 **Try it in 10 seconds** — zero install, needs [Python 3.9+](https://www.python.org/downloads/)
 and [uv](https://docs.astral.sh/uv/):
@@ -33,7 +32,7 @@ rerun as you type and advance you to the next one. That's the whole loop.
 
 Status: alpha. Published on PyPI as `pythonlings`.
 
-![Coding screen](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/coding-screen.png)
+![Coding screen](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/coding-screen.png)
 
 ## Highlights
 
@@ -55,12 +54,14 @@ Status: alpha. Published on PyPI as `pythonlings`.
 
 1. `pythonlings` with no workspace creates a self-contained one at
    `~/.pythonlings` (override with `PYTHONLINGS_HOME` or `pythonlings init
-   --path <dir>`) and opens the first exercise.
-2. `pythonlings` opens the first pending exercise in the terminal UI.
-3. You edit the broken code, remove `# I AM NOT DONE`, and checks rerun as you
-   work.
-4. Passing checks mark the exercise complete and move progress forward. `F4`
-   opens the topic picker, `F5` opens local docs, and `Esc` quits main screens.
+   --path <dir>`) and opens the first pending exercise in the terminal UI.
+2. You edit the broken code in the built-in editor and checks rerun
+   automatically after you pause typing.
+3. Once checks pass, a five-second countdown clears `# I AM NOT DONE` and
+   advances to the next exercise (keep editing to cancel, or delete the marker
+   yourself to advance immediately).
+4. `F4` opens the topic picker, `F5` opens local docs, and `Esc` quits main
+   screens.
 
 ## Install
 
@@ -96,7 +97,7 @@ For the latest development build from `main`:
 pipx install --force "git+https://github.com/abhiksark/pythonlings.git"
 ```
 
-Create a learner workspace before starting:
+To create a workspace in a custom folder instead of the default `~/.pythonlings`:
 
 ```bash
 pythonlings init --path ~/pythonlings-workspace
@@ -115,24 +116,29 @@ pip install -e ".[dev]"
 ## Quick Start
 
 ```bash
-pythonlings init --path ./learn-python     # create a self-contained workspace
-cd learn-python
-pythonlings                              # open the TUI on the first pending exercise
-pythonlings topics                       # open the topic picker
-pythonlings list                         # show topic progress
-pythonlings hint variables1              # print a hint and docs link
-pythonlings run variables1               # run one exercise check
-pythonlings dry-run variables1           # run one exercise non-interactively
-pythonlings reset variables1 --yes       # restore an exercise from its original
-pythonlings update                       # refresh checks/docs after upgrading pythonlings
+pythonlings                            # create ~/.pythonlings if needed and open the TUI
+pythonlings topics                     # open the topic picker
+pythonlings start variables            # open a specific topic in the TUI
+pythonlings list                       # show topic progress
+pythonlings hint variables1            # print a hint and docs link
+pythonlings solution variables1        # run the reference solution
+pythonlings run variables1             # run one exercise check
+pythonlings dry-run variables1         # alias for `run`
+pythonlings verify                     # run every exercise (ignoring completion markers)
+pythonlings reset variables1 --yes     # restore an exercise from its original
+pythonlings update                     # refresh checks/solutions/docs after upgrading
+pythonlings doctor                     # check installation and workspace health
 ```
 
-Each exercise contains a `# I AM NOT DONE` marker. Fix the code, remove the
-marker, and let the live check advance you to the next exercise.
+Each exercise contains a `# I AM NOT DONE` marker. In the TUI, once checks pass
+a five-second countdown clears the marker and advances automatically (or delete
+the marker yourself to advance right away). When using an external editor with
+`pythonlings run <name>`, remove `# I AM NOT DONE` before the exercise counts as
+complete.
 
 ## Demo
 
-![Pythonlings terminal demo](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/demos/pythonlings-demo.gif)
+![Pythonlings terminal demo](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/demos/pythonlings-demo.gif)
 
 The demo is generated from [docs/demo.tape](https://github.com/abhiksark/pythonlings/blob/main/docs/demo.tape). See
 [docs/DEMO_GIF.md](https://github.com/abhiksark/pythonlings/blob/main/docs/DEMO_GIF.md) to regenerate it with
@@ -142,35 +148,36 @@ path.
 
 ## Interface
 
-![Topic picker](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/topic-picker.png)
+![Topic picker](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/topic-picker.png)
 
 | Key | Action |
 |---|---|
 | `F1` | Toggle hint |
-| `F2` | Reset the current exercise |
+| `F2` | Ask to reset the current exercise (`Y` resets, `N` or `Esc` cancels) |
 | `F3` | Toggle the exercise list |
 | `F4` | Return to the topic picker |
 | `F5` | Show the local Python reference |
 | `O` | Open official docs from the reference window |
-| `Esc` | Close docs, or quit from main screens |
+| `Esc` | Close docs, cancel reset, or quit from main screens |
 | `Ctrl+Q` | Quit |
 
-![Local docs reference](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.4.4/docs/assets/screenshots/docs-reference.png)
+![Local docs reference](https://raw.githubusercontent.com/abhiksark/pythonlings/v0.5.0a1/docs/assets/screenshots/docs-reference.png)
 
 ## Project Layout
 
 ```text
-pythonlings/                 # application package
-  core/                  # manifest, state, runner, reset, docs loading
-  screens/               # Textual screens
-  widgets/               # reusable TUI widgets
-  docs/                  # bundled Python documentation snippets
-pythonlings/curriculum/      # packaged copy in built wheels
-exercises/<topic>/       # learner-editable exercise files
-checks/<topic>/          # hidden assertions for each exercise
-tests/                   # unit, integration, and TUI tests
+pythonlings/              # application package
+  core/                   # manifest, state, runner, reset, doctor, docs loading
+  screens/                # Textual screens
+  widgets/                # reusable TUI widgets
+  docs/                   # bundled Python documentation snippets
+pythonlings/curriculum/   # packaged copy in built wheels
+exercises/<topic>/        # learner-editable exercise files
+checks/<topic>/           # hidden assertions for each exercise
+solutions/                # reference-solution loaders and _answers.py
+tests/                    # unit, integration, and TUI tests
 scripts/fetch_python_docs.py
-info.toml                # curriculum order, hints, and docs URLs
+info.toml                 # curriculum order, hints, and docs URLs
 ```
 
 Regenerate the local reference snippets with:
@@ -183,13 +190,16 @@ python scripts/fetch_python_docs.py
 
 ```bash
 pip install -e ".[dev]"
+ruff check .
+ruff format --check .
 python -m pytest -q
 pythonlings --root tests/fixtures/passing_curriculum verify
 ```
 
-When adding curriculum, update `exercises/`, `checks/`, and `info.toml`
-together. Keep exercise and check filenames mirrored, for example
-`exercises/lists/lists3.py` and `checks/lists/lists3.py`.
+When adding curriculum, update `exercises/`, `checks/`, `solutions/<name>.py`,
+`solutions/_answers.py`, and `info.toml` together. Keep exercise and check
+filenames mirrored, for example `exercises/lists/lists3.py` and
+`checks/lists/lists3.py`.
 
 ## Contributing
 

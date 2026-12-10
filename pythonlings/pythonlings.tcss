@@ -41,7 +41,6 @@ Screen {
     color: $text;
 }
 
-#output-body,
 #goal,
 #docs,
 #status,
@@ -120,6 +119,28 @@ DocsScreen {
 #docs-footer {
     height: 1;
     color: $text;
+}
+
+ResetConfirmScreen {
+    align: center middle;
+}
+
+#reset-window {
+    width: 90%;
+    max-width: 60;
+    height: auto;
+    padding: 1 2;
+    border: heavy $primary;
+    background: $surface;
+    color: $text;
+}
+
+#reset-message {
+    margin: 1 0;
+}
+
+#reset-keys {
+    color: $text-muted;
 }
 
 WelcomeScreen {

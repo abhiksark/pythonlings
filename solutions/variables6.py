@@ -1,2 +1,2 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/variables6.py
+x, y = 1, 2

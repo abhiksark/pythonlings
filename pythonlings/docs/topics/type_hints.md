@@ -8,46 +8,45 @@ Type hints annotate expected values and help tools reason about your code.
 
 ## Extracted reference
 
-typing — Support for type hints — Python 3.14.6 documentation
+`typing` — Support for type hints
 
-Navigation
+Added in version 3.5.
 
--
-index
+Source code: Lib/typing.py
 
--
-modules |
+Note
 
--
-next |
+The Python runtime does not enforce function and variable type annotations.
+They can be used by third party tools such as type checkers,
+IDEs, linters, etc.
 
--
-previous |
+This module provides runtime support for type hints.
 
--
+Consider the function below:
 
-- Python »
+```python
+def surface_area_of_cube(edge_length: float) -> str:
+    return f"The surface area of the cube is {6 * edge_length ** 2}."
+```
 
--
+The function `surface_area_of_cube` takes an argument expected to
+be an instance of `float`, as indicated by the type hint
+`edge_length: float`. The function is expected to return an instance
+of `str`, as indicated by the `-> str` hint.
 
--
+While type hints can be simple classes like `float` or `str`,
+they can also be more complex. The `typing` module provides a vocabulary of
+more advanced type hints.
 
--
-3.14.6 Documentation »
+New features are frequently added to the `typing` module.
+The typing_extensions package
+provides backports of these new features to older versions of Python.
 
-- The Python Standard Library »
+See also
 
-- Development Tools »
+Typing cheat sheet
 
-- `typing` — Support for type hints
-
--
-
-|
-
--
-
-Theme
+A quick overview of type hints (hosted at the mypy docs)
 
 ## More reference
 

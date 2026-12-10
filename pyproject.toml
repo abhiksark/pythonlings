@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pythonlings"
-version = "0.4.4"
+version = "0.5.0a1"
 description = "Python learnings, Rustlings-style, in a terminal TUI."
 readme = "Readme.md"
 requires-python = ">=3.9"
@@ -58,10 +58,25 @@ Documentation = "https://pythonlings.abhik.ai/"
 dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.21",
+    "ruff==0.16.4",
 ]
 
 [project.scripts]
 pythonlings = "pythonlings.cli:main"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/pythonlings",
+    "/exercises",
+    "/checks",
+    "/solutions",
+    "/info.toml",
+    "/pyproject.toml",
+    "/Readme.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+    "/tests",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["pythonlings"]
@@ -77,3 +92,24 @@ packages = ["pythonlings"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 80
+target-version = "py39"
+include = ["*.py", "*.pyi", "pyproject.toml"]
+extend-exclude = [
+    "exercises",
+    "solutions",
+    "checks",
+    "tests/fixtures",
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "E501",
+    "F",
+    "I",
+]

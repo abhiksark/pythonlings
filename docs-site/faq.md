@@ -1,9 +1,8 @@
-<!-- docs-site/faq.md -->
 # FAQ
 
 ## How is this different from Rustlings?
 
-Pythonlings brings the same fix-broken-exercises idea to Python. Instead of Rust's compiler, it uses a terminal TUI built with [Textual](https://textual.textualize.io/) and runs hidden `assert`-based checks in a subprocess each time you save.
+Pythonlings brings the same fix-broken-exercises idea to Python. Instead of Rust's compiler, it uses a terminal TUI built with [Textual](https://textual.textualize.io/) and runs hidden `assert`-based checks in a subprocess automatically as you edit.
 
 ## Do I need `uv`?
 
@@ -15,7 +14,7 @@ Python 3.9 and above (`requires-python = ">=3.9"`).
 
 ## Where is my progress stored?
 
-Progress lives in the learner workspace you create with `pythonlings init`, at `<workspace>/.pythonlings/state.json`. It is written atomically with a `.bak` recovery copy and is never stored inside the installed package.
+Progress lives in your learner workspace (`~/.pythonlings` by default, or the path chosen via `PYTHONLINGS_HOME` / `pythonlings init --path <dir>`), at `<workspace>/.pythonlings/state.json`. It is written atomically with a `.bak` recovery copy and is never stored inside the installed package.
 
 ## How do I update or reset?
 

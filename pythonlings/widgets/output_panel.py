@@ -40,11 +40,7 @@ class OutputPanel(Vertical):
         self, exercise: Exercise, completed: int = 0, total: int = 0
     ) -> None:
         self.remove_class("passed", "failed", "pending")
-        self._render_header(exercise, completed, total)
-        self.query_one("#goal", Static).update(
-            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
-        )
-        self._render_docs(exercise)
+        self._render_exercise(exercise, completed, total)
         self.query_one("#status", Static).update(
             "[bold blue]Running checks...[/bold blue]"
         )
@@ -57,15 +53,12 @@ class OutputPanel(Vertical):
         self,
         exercise: Exercise,
         result: RunResult,
-        failures: int = 0,
         completed: int = 0,
         total: int = 0,
+        auto_advance_seconds: float | None = None,
     ) -> None:
-        self._render_header(exercise, completed, total)
-        self.query_one("#goal", Static).update(
-            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
-        )
-        self._render_docs(exercise)
+        """Render a finished check run: failure, pending marker, or complete."""
+        self._render_exercise(exercise, completed, total)
         details = (result.stderr or result.stdout).rstrip()
         self.query_one("#details", Static).update(
             f"[bold]Details[/bold]\n{details}" if details else ""
@@ -86,23 +79,22 @@ class OutputPanel(Vertical):
             self.query_one("#status", Static).update(
                 "[bold red]Not passing yet[/bold red]"
             )
-            nudge = (
-                self._hint_nudge(exercise)
-                if failures
-                else "Hint available: press F1."
-            )
             self.query_one("#next-step", Static).update(
-                f"Read the details, fix the code, then pause typing.\n{nudge}"
+                "Read the details, fix the code, then pause typing.\n"
+                f"{self._hint_nudge(exercise)}"
             )
             return
         if exercise.is_pending():
             self.add_class("pending")
             self.query_one("#status", Static).update(
-                "[bold yellow]Checks pass, remove marker[/bold yellow]"
+                "[bold green]✓ Checks pass[/bold green]"
             )
-            self.query_one("#next-step", Static).update(
-                "Remove the # I AM NOT DONE line to advance."
+            next_step = (
+                self._advance_message(auto_advance_seconds)
+                if auto_advance_seconds
+                else f"Remove the {Exercise.DONE_MARKER} line to advance."
             )
+            self.query_one("#next-step", Static).update(next_step)
             return
         self.add_class("passed")
         self.query_one("#status", Static).update(
@@ -111,6 +103,17 @@ class OutputPanel(Vertical):
         self.query_one("#next-step", Static).update(
             "Loading the next exercise."
         )
+
+    def update_countdown(self, seconds: int) -> None:
+        """Tick the auto-advance countdown shown in the pending state."""
+        self.query_one("#next-step", Static).update(
+            self._advance_message(seconds)
+        )
+
+    @staticmethod
+    def _advance_message(seconds: float) -> str:
+        """Format the shared countdown text used by both render paths."""
+        return f"Advancing to the next exercise in {seconds:.0f}s…"
 
     def show_final(self, message: str) -> None:
         """Render the whole-curriculum-complete screen."""
@@ -133,19 +136,29 @@ class OutputPanel(Vertical):
         self.query_one("#next-step", Static).update("")
         self.query_one("#details", Static).update("")
 
-    def _render_header(
+    def _render_exercise(
         self, exercise: Exercise, completed: int = 0, total: int = 0
     ) -> None:
         header = self.query_one("#output-header", Static)
-        progress = f"   [dim]{completed}/{total} complete[/dim]" if total else ""
+        progress = (
+            f"   [dim]{completed}/{total} complete[/dim]" if total else ""
+        )
         header.update(
             f"[bold]{exercise.name}[/bold]{progress}   "
             f"[dim]{self._display_path(exercise)}[/dim]\n"
             f"{_INSTRUCTION}"
         )
+        self.query_one("#goal", Static).update(
+            f"[bold]Goal[/bold]\n{self._goal_from(exercise)}"
+        )
+        self._render_docs(exercise)
 
     def _goal_from(self, exercise: Exercise) -> str:
-        for line in exercise.path.read_text(encoding="utf-8").splitlines()[:12]:
+        try:
+            lines = exercise.path.read_text(encoding="utf-8").splitlines()[:12]
+        except (OSError, UnicodeError):
+            return exercise.name
+        for line in lines:
             stripped = line.strip()
             if stripped.startswith("# Goal:"):
                 return stripped.removeprefix("# Goal:").strip()
@@ -179,7 +192,9 @@ class OutputPanel(Vertical):
             hint.remove_class("visible")
         else:
             hint.add_class("visible")
-            hint.update(f"[italic]Hint:[/italic] {text or '(no hint provided)'}")
+            hint.update(
+                f"[italic]Hint:[/italic] {text or '(no hint provided)'}"
+            )
 
     def reset_hint(self) -> None:
         hint = self.query_one("#hint", Static)

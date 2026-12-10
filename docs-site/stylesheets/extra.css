@@ -10,7 +10,7 @@
   --md-accent-fg-color:  #FFD43B;
   --md-typeset-a-color:  #7fc1ff;
 }
-/* Hero (consumed by index.md in Task 3) */
+/* Hero */
 .pl-hero { text-align: center; padding: 2.5rem 1rem 1rem; }
 .pl-eyebrow { font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
   font-size: .72rem; color: var(--md-primary-fg-color); }

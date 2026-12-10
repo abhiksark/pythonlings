@@ -8,46 +8,46 @@ Tests encode expected behavior so code can be checked repeatedly.
 
 ## Extracted reference
 
-unittest — Unit testing framework — Python 3.14.6 documentation
+`unittest` — Unit testing framework
 
-Navigation
+Source code: Lib/unittest/__init__.py
 
--
-index
+(If you are already familiar with the basic concepts of testing, you might want
+to skip to the list of assert methods.)
 
--
-modules |
+The `unittest` unit testing framework was originally inspired by JUnit
+and has a similar flavor as major unit testing frameworks in other
+languages. It supports test automation, sharing of setup and shutdown code
+for tests, aggregation of tests into collections, and independence of the
+tests from the reporting framework.
 
--
-next |
+To achieve this, `unittest` supports some important concepts in an
+object-oriented way:
 
--
-previous |
+test fixture
 
--
+A test fixture represents the preparation needed to perform one or more
+tests, and any associated cleanup actions. This may involve, for example,
+creating temporary or proxy databases, directories, or starting a server
+process.
 
-- Python »
+test case
 
--
+A test case is the individual unit of testing. It checks for a specific
+response to a particular set of inputs. `unittest` provides a base class,
+`TestCase`, which may be used to create new test cases.
 
--
+test suite
 
--
-3.14.6 Documentation »
+A test suite is a collection of test cases, test suites, or both. It is
+used to aggregate tests that should be executed together.
 
-- The Python Standard Library »
+test runner
 
-- Development Tools »
-
-- `unittest` — Unit testing framework
-
--
-
-|
-
--
-
-Theme
+A test runner is a component which orchestrates the execution of tests
+and provides the outcome to the user. The runner may use a graphical interface,
+a textual interface, or return a special value to indicate the results of
+executing the tests.
 
 ## More reference
 
@@ -82,7 +82,7 @@ For example, place this block of code at the top of `example.py`:
 
 ```python
 __test__ = {
-'numbers': """
+    'numbers': """
 >>> factorial(6)
 720
 
@@ -90,8 +90,8 @@ __test__ = {
 [1, 1, 2, 6, 24, 120]
 """
 }
-
 ```
 
 The value of `example.__test__["numbers"]` will be treated as a
 docstring and all the tests inside it will be run. It is
+important to note that the value can be mapped to a function,

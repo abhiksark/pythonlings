@@ -3,7 +3,6 @@ set -euo pipefail
 
 # Renders docs/assets/branding/pythonlings-banner-source.html into:
 #   docs/assets/branding/pythonlings-banner.gif   (animated, 100 frames at 25fps)
-#   docs/assets/branding/pythonlings-hero.png     (static, 2x, frame $hero_frame)
 #
 # Each frame is captured independently by passing ?f=<n> to the source, so the
 # output depends only on the source file and not on capture timing.
@@ -12,13 +11,11 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 branding_dir="$repo_root/docs/assets/branding"
 source_html="$branding_dir/pythonlings-banner-source.html"
 gif_out="$branding_dir/pythonlings-banner.gif"
-png_out="$branding_dir/pythonlings-hero.png"
 
 frames=100
 fps=25
 width=1280
 height=520
-hero_frame=20
 jobs="${BANNER_JOBS:-6}"
 # Flat colour and crisp type quantise cleanly undithered; the pass sweep is the
 # one gradient in the frame, so a light ordered dither is worth its bytes.
@@ -130,12 +127,12 @@ STATIC_REGION = (52, 388, 350, 451)
 
 digests = {}
 for index in range(frames):
-    path = "%s/frame_%03d.png" % (work_dir, index)
+    path = f"{work_dir}/frame_{index:03d}.png"
     try:
         crop = Image.open(path).convert("RGB").crop(STATIC_REGION)
         digest = hashlib.sha256(crop.tobytes()).hexdigest()
     except Exception as exc:
-        print("frame %d did not decode: %s" % (index, exc), file=sys.stderr)
+        print(f"frame {index} did not decode: {exc}", file=sys.stderr)
         sys.exit(1)
     digests.setdefault(digest, []).append(index)
 
@@ -144,10 +141,10 @@ if len(digests) != 1:
     print("Frames disagree in a region that never animates.", file=sys.stderr)
     print("This usually means the webfont had not loaded for some captures.", file=sys.stderr)
     for group in groups[1:]:
-        print("  odd frames: %s" % group, file=sys.stderr)
+        print(f"  odd frames: {group}", file=sys.stderr)
     sys.exit(1)
 
-print("  all %d frames agree on the static region" % frames)
+print(f"  all {frames} frames agree on the static region")
 PYEOF
 
 echo "Encoding $gif_out..."
@@ -158,34 +155,20 @@ echo "Encoding $gif_out..."
   -lavfi "paletteuse=dither=$dither:diff_mode=rectangle" \
   -loop 0 "$gif_out"
 
-echo "Rendering $png_out from frame $hero_frame at 2x..."
-"$chrome_bin" \
-  --headless=new --hide-scrollbars --disable-gpu \
-  --force-device-scale-factor=2 \
-  --window-size="$width,$height" --virtual-time-budget=10000 \
-  --screenshot="$png_out" "file://$source_html?f=$hero_frame" >/dev/null 2>&1 || true
-if [[ ! -s "$png_out" ]]; then
-  echo "failed to render $png_out" >&2
-  exit 1
-fi
-
-python3 - "$gif_out" "$png_out" "$frames" "$fps" <<'PYEOF'
+python3 - "$gif_out" "$frames" "$fps" <<'PYEOF'
 import os
 import sys
 
 from PIL import Image
 
-gif_path, png_path, frames, fps = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+gif_path, frames, fps = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 
 gif = Image.open(gif_path)
-assert gif.n_frames == frames, "expected %d frames, got %d" % (frames, gif.n_frames)
+assert gif.n_frames == frames, f"expected {frames} frames, got {gif.n_frames}"
 print("")
-print("  %s  %dx%d  %d frames  %.2fs  %.0f KB" % (
-    os.path.basename(gif_path), gif.size[0], gif.size[1], gif.n_frames,
-    gif.n_frames / float(fps), os.path.getsize(gif_path) / 1024.0))
-
-png = Image.open(png_path)
-print("  %s  %dx%d  %.0f KB" % (
-    os.path.basename(png_path), png.size[0], png.size[1],
-    os.path.getsize(png_path) / 1024.0))
+print(
+    f"  {os.path.basename(gif_path)}  {gif.size[0]}x{gif.size[1]}  "
+    f"{gif.n_frames} frames  {gif.n_frames / fps:.2f}s  "
+    f"{os.path.getsize(gif_path) / 1024.0:.0f} KB"
+)
 PYEOF

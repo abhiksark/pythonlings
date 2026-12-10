@@ -14,18 +14,17 @@ We can create a function that writes the Fibonacci series to an arbitrary
 boundary:
 
 ```python
->>> def fib(n): # write Fibonacci series less than n
-... """Print a Fibonacci series less than n."""
-... a, b = 0, 1
-... while a < n:
-... print(a, end=' ')
-... a, b = b, a+b
-... print()
+>>> def fib(n):    # write Fibonacci series less than n
+...     """Print a Fibonacci series less than n."""
+...     a, b = 0, 1
+...     while a < n:
+...         print(a, end=' ')
+...         a, b = b, a+b
+...     print()
 ...
 >>> # Now call the function we just defined:
 >>> fib(2000)
 0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597
-
 ```
 
 The keyword `def` introduces a function definition. It must be
@@ -48,6 +47,7 @@ enclosing functions, then in the global symbol table, and finally in the table
 of built-in names. Thus, global variables and variables of enclosing functions
 cannot be directly assigned a value within a function (unless, for global
 variables, named in a `global` statement, or, for variables of enclosing
+functions, named in a `nonlocal` statement), although they may be
 
 ## More reference
 
@@ -61,24 +61,22 @@ A function definition defines a user-defined function object (see section
 The standard type hierarchy):
 
 ```python
-
-funcdef: [decorators] "def" funcname [type_params] "(" [parameter_list] ")"
-["->" expression] ":" suite
-decorators: decorator+
-decorator: "@" assignment_expression NEWLINE
-parameter_list: defparameter ("," defparameter)* "," "/" ["," [parameter_list_no_posonly]]
-| parameter_list_no_posonly
+funcdef:                   [decorators] "def" funcname [type_params] "(" [parameter_list] ")"
+                           ["->" expression] ":" suite
+decorators:                decorator+
+decorator:                 "@" assignment_expression NEWLINE
+parameter_list:            defparameter ("," defparameter)* "," "/" ["," [parameter_list_no_posonly]]
+                             | parameter_list_no_posonly
 parameter_list_no_posonly: defparameter ("," defparameter)* ["," [parameter_list_starargs]]
-| parameter_list_starargs
-parameter_list_starargs: "*" [star_parameter] ("," defparameter)* ["," [parameter_star_kwargs]]
-| "*" ("," defparameter)+ ["," [parameter_star_kwargs]]
-| parameter_star_kwargs
-parameter_star_kwargs: "**" parameter [","]
-parameter: identifier [":" expression]
-star_parameter: identifier [":" ["*"] expression]
-defparameter: parameter ["=" expression]
-funcname: identifier
-
+                           | parameter_list_starargs
+parameter_list_starargs:   "*" star_parameter ("," defparameter)* ["," [parameter_star_kwargs]]
+                           | "*" ("," defparameter)+ ["," [parameter_star_kwargs]]
+                           | parameter_star_kwargs
+parameter_star_kwargs:     "**" parameter [","]
+parameter:                 identifier [":" expression]
+star_parameter:            identifier [":" ["*"] expression]
+defparameter:              parameter ["=" expression]
+funcname:                  identifier
 ```
 
 A function definition is an executable statement. Its execution binds the
@@ -95,3 +93,4 @@ Decorator expressions are evaluated when the function is defined, in the scope
 that contains the function definition. The result must be a callable, which is
 invoked with the function object as the only argument. The returned value is
 bound to the function name instead of the function object. Multiple decorators
+are applied in nested fashion. For example, the following code

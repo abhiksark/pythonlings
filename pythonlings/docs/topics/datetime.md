@@ -8,46 +8,46 @@ This local reference is generated from the official Python documentation and tri
 
 ## Extracted reference
 
-datetime — Basic date and time types — Python 3.14.6 documentation
+`datetime` — Basic date and time types
 
-Navigation
+Source code: Lib/datetime.py
 
--
-index
+The `datetime` module supplies classes for manipulating dates and times.
 
--
-modules |
+While date and time arithmetic is supported, the focus of the implementation is
+on efficient attribute extraction for output formatting and manipulation.
 
--
-next |
+Tip
 
--
-previous |
+Skip to the format codes.
 
--
+See also
 
-- Python »
+Module `calendar`
 
--
+General calendar related functions.
 
--
+Module `time`
 
--
-3.14.6 Documentation »
+Time access and conversions.
 
-- The Python Standard Library »
+Module `zoneinfo`
 
-- Data Types »
+Concrete time zones representing the IANA time zone database.
 
-- `datetime` — Basic date and time types
+Package dateutil
 
--
+Third-party library with expanded time zone and parsing support.
 
-|
+Package DateType
 
--
+Third-party library that introduces distinct static types to for example,
+allow static type checkers
+to differentiate between naive and aware datetimes.
 
-Theme
+Aware and naive objects
+
+Date and time objects may be categorized as “aware” or “naive” depending on
 
 ## More reference
 
@@ -70,7 +70,7 @@ datetime.datetime(2005, 7, 14, 12, 30)
 
 >>> # Using datetime.now()
 >>> dt.datetime.now()
-datetime.datetime(2007, 12, 6, 16, 29, 43, 79043) # GMT +1
+datetime.datetime(2007, 12, 6, 16, 29, 43, 79043)   # GMT +1
 >>> dt.datetime.now(dt.timezone.utc)
 datetime.datetime(2007, 12, 6, 15, 29, 43, 79060, tzinfo=datetime.timezone.utc)
 
@@ -82,16 +82,17 @@ datetime.datetime(2006, 11, 21, 16, 30)
 >>> # Using datetime.timetuple() to get tuple of all attributes
 >>> tt = my_datetime.timetuple()
 >>> for it in tt:
-... print(it)
+...     print(it)
 ...
-2006 # year
-11 # month
-21 # day
-16 # hour
-30 # minute
-0 # second
-1 # weekday (0 = Monday)
-325 # number of days since 1st January
--1 # dst - method tzinfo.dst() returned None
+2006    # year
+11      # month
+21      # day
+16      # hour
+30      # minute
+0       # second
+1       # weekday (0 = Monday)
+325     # number of days since 1st January
+-1      # dst - method tzinfo.dst() returned None
 
 >>> # Date in ISO format
+```

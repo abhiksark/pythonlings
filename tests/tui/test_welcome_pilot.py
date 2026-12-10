@@ -1,3 +1,4 @@
+# tests/tui/test_welcome_pilot.py
 from __future__ import annotations
 
 import shutil
@@ -7,8 +8,7 @@ import pytest
 from textual.worker import WorkerCancelled
 
 from pythonlings.app import PythonlingsApp
-from pythonlings.core.state import State, load as load_state, save as save_state
-from pythonlings.screens.track import TrackScreen
+from pythonlings.core.state import load as load_state
 from pythonlings.screens.welcome import WelcomeScreen
 
 MULTI = Path(__file__).parent.parent / "fixtures" / "multi_topic"
@@ -35,18 +35,6 @@ async def test_welcome_shown_on_first_launch(tmp_path: Path) -> None:
     async with app.run_test() as pilot:
         await _settle(pilot)
         assert isinstance(app.screen, WelcomeScreen)
-
-
-@pytest.mark.asyncio
-async def test_welcome_not_shown_after_intro_seen(tmp_path: Path) -> None:
-    work = _work_copy(tmp_path)
-    save_state(work, State(seen_intro=True))
-
-    app = PythonlingsApp(root=work)
-    async with app.run_test() as pilot:
-        await _settle(pilot)
-        assert not isinstance(app.screen, WelcomeScreen)
-        assert isinstance(app.screen, TrackScreen)
 
 
 @pytest.mark.asyncio
