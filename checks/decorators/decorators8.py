@@ -2,8 +2,12 @@ result = say("hi")
 assert result == "hi", f"say('hi') should return 'hi', got {result!r}"
 
 # The function should have been called 3 times (side-effect: last result returned)
-assert identity(99) == 99
-assert identity("abc") == "abc"
+assert identity(99) == 99, (
+    f"identity(99) should return 99, got {identity(99)!r}"
+)
+assert identity("abc") == "abc", (
+    f"identity('abc') should return 'abc', got {identity('abc')!r}"
+)
 
 # Verify repeat with a counter to confirm n calls happen
 call_log = []
