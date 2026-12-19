@@ -1,0 +1,51 @@
+name: Curriculum issue
+description: Report a problem with an exercise, check, hint, or solution
+title: "[Curriculum]: "
+labels:
+  - "area: curriculum"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for curriculum problems: an exercise that is
+        unclear or wrong, a check that rejects a correct solution (or
+        accepts a wrong one), or a misleading hint or solution.
+  - type: input
+    id: exercise
+    attributes:
+      label: Exercise name
+      description: The exercise name as shown in the topic picker, e.g. `lists3`.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Problem type
+      options:
+        - Exercise instructions are unclear or wrong
+        - Check rejects a correct solution
+        - Check accepts an incorrect solution
+        - Hint is misleading or gives away the answer
+        - Solution is wrong or missing
+        - Ordering / difficulty
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong?
+      description: Quote the relevant instructions, hint, or check output.
+    validations:
+      required: true
+  - type: textarea
+    id: your-code
+    attributes:
+      label: Your code
+      description: The exercise code you tried, if relevant.
+      render: python
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested fix
+      description: How should the exercise, check, or hint change?
