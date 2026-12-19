@@ -15,6 +15,7 @@ Every exercise touches four places, and they must agree with each other:
 | Check | `checks/<topic>/<name>.py` | Asserts that verify the learner's work |
 | Solution | `solutions/<name>.py` | A readable reference answer |
 | Registry entry | `info.toml` | Name, path, mode, and hints, in curriculum order |
+| Answer registry | `solutions/_answers.py` | The canonical answer source the materialized solution is generated from |
 
 The worked example below adds a hypothetical `strings11` exercise that asks
 the learner to define `shout(text)` returning the text upper-cased with an
@@ -110,9 +111,8 @@ Run the full local checks before opening a pull request:
 
 ```bash
 uv run ruff check .
-uv run ruff format --check .
-uv run pytest
-uv run pythonlings curriculum verify
+uv run python -m pytest -q
+uv run pythonlings --root tests/fixtures/smoke curriculum verify
 ```
 
 `curriculum verify` is the step that catches mismatches between the four
