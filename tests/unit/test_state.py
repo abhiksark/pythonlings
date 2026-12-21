@@ -104,3 +104,15 @@ def test_completed_count_ignores_names_not_in_curriculum() -> None:
 
 def test_completed_count_empty() -> None:
     assert completed_count([], set()) == 0
+
+
+def test_corrupt_state_recovers_from_last_known_good_backup(
+    tmp_path: Path,
+) -> None:
+    pdir = tmp_path / ".pythonlings"
+    pdir.mkdir()
+    save(tmp_path, State(completed={"a"}))
+    save(tmp_path, State(completed={"a", "b"}))
+    (pdir / "state.json").write_text("not json {{", encoding="utf-8")
+    state = load(tmp_path)
+    assert state.completed == {"a"}
