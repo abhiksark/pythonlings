@@ -1593,7 +1593,7 @@ ANSWERS: dict[str, str] = {'async1': 'async def greet():\n    return "hello asyn
                 '\n'
                 'def scale(v: Vector, factor: float) -> Vector:\n'
                 '    return [x * factor for x in v]\n',
- 'type_hints7': 'from typing import Callable\n'
+ 'type_hints7': 'from collections.abc import Callable\n'
                 '\n'
                 'def apply_twice(func: Callable[[int], int], value: int) -> int:\n'
                 '    return func(func(value))\n',

@@ -12,7 +12,7 @@
 # The signature should read:
 #   def apply_twice(func: Callable[[int], int], value: int) -> int:
 
-from typing import Callable
+from collections.abc import Callable
 
 
 def apply_twice(func, value):
