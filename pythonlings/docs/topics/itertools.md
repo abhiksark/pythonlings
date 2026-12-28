@@ -1,6 +1,6 @@
 # Itertools
 
-Source: https://docs.python.org/3/library/itertools.html
+Source: https://docs.python.org/3.9/library/itertools.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -23,7 +23,12 @@ For instance, SML provides a tabulation tool: `tabulate(f)` which produces a
 sequence `f(0), f(1), ...`. The same effect can be achieved in Python
 by combining `map()` and `count()` to form `map(f, count())`.
 
-General iterators:
+These tools and their built-in counterparts also work well with the high-speed
+functions in the `operator` module. For example, the multiplication
+operator can be mapped across two vectors to form an efficient dot-product:
+`sum(map(operator.mul, vector1, vector2))`.
+
+Infinite iterators:
 
 Iterator
 
@@ -33,31 +38,25 @@ Results
 
 Example
 
-`accumulate()`
+`count()`
 
-p [,func]
+start, [step]
 
-p0, p0+p1, p0+p1+p2, …
+start, start+step, start+2*step, …
 
-`accumulate([1,2,3,4,5]) → 1 3 6 10 15`
+`count(10) --> 10 11 12 13 14 ...`
 
-`batched()`
-
-p, n
-
-(p0, p1, …, p_n-1), …
-
-`batched('ABCDEFG', n=3) → ABC DEF G`
+`cycle()`
 
 ## More reference
 
-Source: https://docs.python.org/3/howto/functional.html#the-itertools-module
+Source: https://docs.python.org/3.9/howto/functional.html#the-itertools-module
 
 The functional HOWTO's tour of itertools with examples.
 
 The itertools module
 
-The `itertools` module contains a number of commonly used iterators as well
+The `itertools` module contains a number of commonly-used iterators as well
 as functions for combining several iterators. This section will introduce the
 module’s contents by showing small examples.
 

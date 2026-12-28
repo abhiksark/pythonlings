@@ -1,6 +1,6 @@
 # Strings
 
-Source: https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str
+Source: https://docs.python.org/3.9/library/stdtypes.html#text-sequence-type-str
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -46,11 +46,11 @@ Changed in version 3.3: For backwards compatibility with the Python 2 series, th
 once again permitted on string literals. It has no effect on the meaning
 of string literals and cannot be combined with the `r` prefix.
 
-class str(*, encoding='utf-8', errors='strict')
+class `str`(object='')
 
 ## More reference
 
-Source: https://docs.python.org/3/library/stdtypes.html#string-methods
+Source: https://docs.python.org/3.9/library/stdtypes.html#string-methods
 
 Full reference of string methods with signatures and behaviors.
 
@@ -61,7 +61,7 @@ operations, along with the additional methods described below.
 
 Strings also support two styles of string formatting, one providing a large
 degree of flexibility and customization (see `str.format()`,
-Format string syntax and Custom string formatting) and the other based on C
+Format String Syntax and Custom String Formatting) and the other based on C
 `printf` style formatting that handles a narrower range of types and is
 slightly harder to use correctly, but is often faster for the cases it can
 handle (printf-style String Formatting).
@@ -70,27 +70,27 @@ The Text Processing Services section of the standard library covers a number of
 other modules that provide various text related utilities (including regular
 expression support in the `re` module).
 
-str.capitalize()
+`str.capitalize`()
 
 Return a copy of the string with its first character capitalized and the
-rest lowercased. For example:
-
-```python
->>> 'PYTHON IS AMAZING'.capitalize()
-'Python is amazing'
->>> 'ǋemačka starts With a non-ASCII digraph'.capitalize()
-'ǋemačka starts with a non-ascii digraph'
-```
-
-See also `title()`.
+rest lowercased.
 
 Changed in version 3.8: The first character is now put into titlecase rather than uppercase.
 This means that characters like digraphs will only have their first
 letter capitalized, instead of the full character.
 
-str.casefold()
+`str.casefold`()
 
 Return a casefolded copy of the string. Casefolded strings may be used for
 caseless matching.
 
 Casefolding is similar to lowercasing but more aggressive because it is
+intended to remove all case distinctions in a string. For example, the German
+lowercase letter `'ß'` is equivalent to `"ss"`. Since it is already
+lowercase, `lower()` would do nothing to `'ß'`; `casefold()`
+converts it to `"ss"`.
+
+The casefolding algorithm is described in section 3.13 of the Unicode
+Standard.
+
+New in version 3.3.

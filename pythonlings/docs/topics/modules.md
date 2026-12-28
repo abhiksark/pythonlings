@@ -1,6 +1,6 @@
 # Modules
 
-Source: https://docs.python.org/3/tutorial/modules.html#modules
+Source: https://docs.python.org/3.9/tutorial/modules.html#modules
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -34,29 +34,29 @@ called `fibo.py` in the current directory with the following contents:
 ```python
 # Fibonacci numbers module
 
-def fib(n):
-    """Write Fibonacci series up to n."""
+def fib(n):    # write Fibonacci series up to n
     a, b = 0, 1
     while a < n:
         print(a, end=' ')
         a, b = b, a+b
     print()
 
-def fib2(n):
-    """Return Fibonacci series up to n."""
+def fib2(n):   # return Fibonacci series up to n
     result = []
     a, b = 0, 1
     while a < n:
         result.append(a)
+        a, b = b, a+b
+    return result
 ```
 
 ## More reference
 
-Source: https://docs.python.org/3/library/importlib.html#importlib.reload
+Source: https://docs.python.org/3.9/library/importlib.html#importlib.reload
 
 Reloading and dynamically importing modules with importlib.
 
-importlib.reload(module)
+`importlib.reload`(module)
 
 Reload a previously imported module. The argument must be a module object,
 so it must have been successfully imported before. This is useful if you
@@ -96,4 +96,7 @@ desired:
 
 ```python
 try:
+    cache
+except NameError:
+    cache = {}
 ```

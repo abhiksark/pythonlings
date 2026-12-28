@@ -1,6 +1,6 @@
 # Testing
 
-Source: https://docs.python.org/3/library/unittest.html
+Source: https://docs.python.org/3.9/library/unittest.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -51,7 +51,7 @@ executing the tests.
 
 ## More reference
 
-Source: https://docs.python.org/3/library/doctest.html#how-it-works
+Source: https://docs.python.org/3.9/library/doctest.html#how-it-works
 
 How doctest finds and runs examples embedded in docstrings.
 
@@ -69,29 +69,41 @@ Which Docstrings Are Examined?
 The module docstring, and all function, class and method docstrings are
 searched. Objects imported into the module are not searched.
 
-In addition, there are cases when you want tests to be part of a module but not part
-of the help text, which requires that the tests not be included in the docstring.
-Doctest looks for a module-level variable called `__test__` and uses it to locate other
-tests. If `M.__test__` exists, it must be a dict, and each
+In addition, if `M.__test__` exists and “is true”, it must be a dict, and each
 entry maps a (string) name to a function object, class object, or string.
 Function and class object docstrings found from `M.__test__` are searched, and
 strings are treated as if they were docstrings. In output, a key `K` in
-`M.__test__` appears with name `M.__test__.K`.
-
-For example, place this block of code at the top of `example.py`:
+`M.__test__` appears with name
 
 ```python
-__test__ = {
-    'numbers': """
->>> factorial(6)
-720
-
->>> [factorial(n) for n in range(6)]
-[1, 1, 2, 6, 24, 120]
-"""
-}
+<name of M>.__test__.K
 ```
 
-The value of `example.__test__["numbers"]` will be treated as a
-docstring and all the tests inside it will be run. It is
-important to note that the value can be mapped to a function,
+Any classes found are recursively searched similarly, to test docstrings in
+their contained methods and nested classes.
+
+CPython implementation detail: Prior to version 3.4, extension modules written in C were not fully
+searched by doctest.
+
+How are Docstring Examples Recognized?
+
+In most cases a copy-and-paste of an interactive console session works fine,
+but doctest isn’t trying to do an exact emulation of any specific Python shell.
+
+```python
+>>> # comments are ignored
+>>> x = 12
+>>> x
+12
+>>> if x == 13:
+...     print("yes")
+... else:
+...     print("no")
+...     print("NO")
+...     print("NO!!!")
+...
+no
+NO
+NO!!!
+>>>
+```

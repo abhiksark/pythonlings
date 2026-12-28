@@ -76,6 +76,7 @@ include = [
     "/LICENSE",
     "/CHANGELOG.md",
     "/tests",
+    "/scripts/fetch_python_docs.py",
 ]
 
 [tool.hatch.build.targets.wheel]

@@ -1,6 +1,6 @@
 # Generators
 
-Source: https://docs.python.org/3/tutorial/classes.html#generators
+Source: https://docs.python.org/3.9/tutorial/classes.html#generators
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -39,8 +39,8 @@ compact is that the `__iter__()` and `__next__()` methods
 are created automatically.
 
 Another key feature is that the local variables and execution state are
-automatically saved between calls. This makes the function easier to write and
-much clearer than an approach using instance variables like `self.index`
+automatically saved between calls. This made the function easier to write and
+much more clear than an approach using instance variables like `self.index`
 and `self.data`.
 
 In addition to automatic method creation and saving program state, when
@@ -50,48 +50,47 @@ than writing a regular function.
 
 ## More reference
 
-Source: https://docs.python.org/3/reference/expressions.html#generator-expressions
+Source: https://docs.python.org/3.9/reference/expressions.html#generator-expressions
 
 Generator expression syntax for compact lazy iterators.
 
-6.2.7. Generator expressions
+6.2.8. Generator expressions
 
-The syntax for generator expressions is the same as for
-list comprehensions, except that they are enclosed in
-parentheses instead of brackets.
-For example:
+A generator expression is a compact generator notation in parentheses:
 
 ```python
->>> iterator = (x ** 2 for x in range(10))
->>> iterator
-<generator object <genexpr> at ...>
+generator_expression ::=  "(" expression comp_for ")"
 ```
 
-At runtime, a generator expression evaluates to a generator iterator
-which yields the same values as the corresponding list comprehension:
+A generator expression yields a new generator object. Its syntax is the same as
+for comprehensions, except that it is enclosed in parentheses instead of
+brackets or curly braces.
 
-```python
->>> list(iterator)
-[0, 1, 4, 9, 16, 25, 36, 49, 64, 81]
-```
+Variables used in the generator expression are evaluated lazily when the
+`__next__()` method is called for the generator object (in the same
+fashion as normal generators). However, the iterable expression in the
+leftmost `for` clause is immediately evaluated, so that an error
+produced by it will be emitted at the point where the generator expression
+is defined, rather than at the point where the first value is retrieved.
+Subsequent `for` clauses and any filter condition in the leftmost
+`for` clause cannot be evaluated in the enclosing scope as they may
+depend on the values obtained from the leftmost iterable. For example:
+`(x*y for x in range(10) for y in range(x, x+10))`.
 
-Thus, the example above is roughly equivalent to defining and calling
-the following generator function:
+The parentheses can be omitted on calls with only one argument. See section
+Calls for details.
 
-```python
-def make_generator_of_squares(iterator):
-    for x in iterator:
-        yield x ** 2
+To avoid interfering with the expected operation of the generator expression
+itself, `yield` and `yield from` expressions are prohibited in the
+implicitly defined generator.
 
-make_generator_of_squares(iter(range(10)))
-```
+If a generator expression contains either `async for`
+clauses or `await` expressions it is called an
+asynchronous generator expression. An asynchronous generator
+expression returns a new asynchronous generator object,
+which is an asynchronous iterator (see Asynchronous Iterators).
 
-The enclosing parentheses can be omitted in calls when the generator
-expression is the only positional argument and there are no keyword
-arguments.
-See the Calls section for details.
-For example:
+New in version 3.6: Asynchronous generator expressions were introduced.
 
-```python
-# The parentheses after `sum` are part of the call syntax:
-```
+Changed in version 3.7: Prior to Python 3.7, asynchronous generator expressions could
+only appear in `async def` coroutines. Starting

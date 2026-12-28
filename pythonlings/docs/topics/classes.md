@@ -1,6 +1,6 @@
 # Classes
 
-Source: https://docs.python.org/3/tutorial/classes.html#a-first-look-at-classes
+Source: https://docs.python.org/3.9/tutorial/classes.html#a-first-look-at-classes
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -26,7 +26,7 @@ class ClassName:
     <statement-N>
 ```
 
-Class definitions, like function definitions (`def` statements), must be
+Class definitions, like function definitions (`def` statements) must be
 executed before they have any effect. (You could conceivably place a class
 definition in a branch of an `if` statement, or inside a function.)
 
@@ -51,7 +51,7 @@ example).
 
 ## More reference
 
-Source: https://docs.python.org/3/reference/datamodel.html#special-method-names
+Source: https://docs.python.org/3.9/reference/datamodel.html#special-method-names
 
 Special methods like `__init__`, `__str__`, and `__repr__`.
 
@@ -72,18 +72,18 @@ Setting a special method to `None` indicates that the corresponding
 operation is not available. For example, if a class sets
 `__iter__()` to `None`, the class is not iterable, so calling
 `iter()` on its instances will raise a `TypeError` (without
-falling back to `__getitem__()`). [2]
+falling back to `__getitem__()`). 2
 
 When implementing a class that emulates any built-in type, it is important that
 the emulation only be implemented to the degree that it makes sense for the
 object being modelled. For example, some sequences may work well with retrieval
-of individual elements, but extracting a slice may not make sense.
-(One example of this is the NodeList interface
-in the W3C’s Document Object Model.)
+of individual elements, but extracting a slice may not make sense. (One example
+of this is the `NodeList` interface in the W3C’s Document
+Object Model.)
 
 3.3.1. Basic customization
 
-object.__new__(cls[, ...])
+`object.__new__`(cls[, ...])
 
 Called to create a new instance of class cls. `__new__()` is a static
 method (special-cased so you need not declare it as such) that takes the class
@@ -94,4 +94,4 @@ class). The return value of `__new__()` should be the new object instance
 
 Typical implementations create a new instance of the class by invoking the
 superclass’s `__new__()` method using `super().__new__(cls[, ...])`
-with appropriate arguments and then modifying the newly created instance
+with appropriate arguments and then modifying the newly-created instance

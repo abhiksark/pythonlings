@@ -1,6 +1,6 @@
 # Regular Expressions
 
-Source: https://docs.python.org/3/library/re.html
+Source: https://docs.python.org/3.9/library/re.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -10,7 +10,7 @@ The `re` module searches, matches, and transforms text using regular expressions
 
 `re` — Regular expression operations
 
-Source code: Lib/re/
+Source code: Lib/re.py
 
 This module provides regular expression matching operations similar to
 those found in Perl.
@@ -18,7 +18,7 @@ those found in Perl.
 Both patterns and strings to be searched can be Unicode strings (`str`)
 as well as 8-bit strings (`bytes`).
 However, Unicode strings and 8-bit strings cannot be mixed:
-that is, you cannot match a Unicode string with a bytes pattern or
+that is, you cannot match a Unicode string with a byte pattern or
 vice-versa; similarly, when asking for a substitution, the replacement
 string must be of the same type as both the pattern and the search string.
 
@@ -30,7 +30,7 @@ a literal backslash, one might have to write `'\\\\'` as the pattern
 string, because the regular expression must be `\\`, and each
 backslash must be expressed as `\\` inside a regular Python string
 literal. Also, please note that any invalid escape sequences in Python’s
-usage of the backslash in string literals now generate a `SyntaxWarning`
+usage of the backslash in string literals now generate a `DeprecationWarning`
 and in the future this will become a `SyntaxError`. This behaviour
 will happen even if it is a valid escape sequence for a regular expression.
 
@@ -51,17 +51,17 @@ See also
 
 ## More reference
 
-Source: https://docs.python.org/3/howto/regex.html#search-and-replace
+Source: https://docs.python.org/3.9/howto/regex.html#search-and-replace
 
 Practical search-and-replace patterns from the regex HOWTO.
 
-Search and replace
+Search and Replace
 
 Another common task is to find all the matches for a pattern, and replace them
 with a different string. The `sub()` method takes a replacement value,
 which can be either a string or a function, and the string to be processed.
 
-.sub(replacement, string[, count=0])
+`.sub`(replacement, string[, count=0])
 
 Returns the string obtained by replacing the leftmost non-overlapping
 occurrences of the RE in string by the replacement replacement. If the

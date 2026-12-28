@@ -20,7 +20,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urldefrag
 
-BASE_URL = "https://docs.python.org/3/"
+# Keep bundled examples compatible with the oldest supported Python runtime.
+BASE_URL = "https://docs.python.org/3.9/"
 OUTPUT = Path(__file__).resolve().parents[1] / "pythonlings" / "docs"
 MAX_LINES = 40
 _SKIP_TAGS = {"head", "script", "style", "nav", "footer"}
@@ -84,8 +85,8 @@ SOURCES: tuple[Source, ...] = (
             "`if`, `elif`, and `else` choose which block runs based on "
             "boolean conditions."
         ),
-        BASE_URL + "tutorial/controlflow.html#match-statements",
-        "`match` pattern matching with examples and syntax.",
+        BASE_URL + "reference/compound_stmts.html#the-if-statement",
+        "How Python chooses which branch of an `if` statement to run.",
     ),
     Source(
         "loops",
@@ -148,7 +149,7 @@ SOURCES: tuple[Source, ...] = (
             "Dictionaries map keys to values and are the standard way "
             "to represent lookup tables."
         ),
-        BASE_URL + "library/stdtypes.html#mapping-types-dict-frozendict",
+        BASE_URL + "library/stdtypes.html#mapping-types-dict",
         "The dict type with constructor forms, methods, and creation examples.",
     ),
     Source(
@@ -266,7 +267,7 @@ SOURCES: tuple[Source, ...] = (
             "Type hints annotate expected values and help tools reason "
             "about your code."
         ),
-        BASE_URL + "reference/datamodel.html#annotations",
+        BASE_URL + "tutorial/controlflow.html#function-annotations",
         "How annotations are stored in `__annotations__`.",
     ),
     Source(
@@ -351,12 +352,12 @@ SOURCES: tuple[Source, ...] = (
     Source(
         "enums",
         "Enums",
-        BASE_URL + "library/enum.html",
+        BASE_URL + "library/enum.html#creating-an-enum",
         (
             "Enums define named constant values that are easier to read"
             " than raw literals."
         ),
-        BASE_URL + "library/enum.html#enum.Flag",
+        BASE_URL + "library/enum.html#flag",
         "`Flag` enums combine members with bitwise operators.",
     ),
     Source(
@@ -480,7 +481,11 @@ class SectionParser(HTMLParser):
             self.parts.append("\n\n```python\n")
         elif tag == "code" and not self.in_pre:
             self.in_code = True
-            self.parts.append("`")
+            # Python 3.9 pages split one signature over adjacent code tags.
+            if self.parts and self.parts[-1] == "`":
+                self.parts.pop()
+            else:
+                self.parts.append("`")
 
     def handle_endtag(self, tag: str) -> None:
         if self._skip_depth:
@@ -544,7 +549,11 @@ def extract(html_text: str, url: str) -> str:
         trimmed.pop()
     fence_count = sum(1 for line in trimmed if line.startswith("```"))
     if fence_count % 2 == 1:
-        if trimmed[-1].startswith("```"):
+        # Finish short examples cut mid-statement without copying long listings.
+        tail = lines[MAX_LINES : 2 * MAX_LINES]
+        if "```" in tail:
+            trimmed = lines[: MAX_LINES + tail.index("```") + 1]
+        elif trimmed[-1].startswith("```"):
             trimmed.pop()
             while trimmed and not trimmed[-1]:
                 trimmed.pop()
@@ -610,8 +619,8 @@ def render_markdown(source: Source, extracted: str, extra: str = "") -> str:
 
 
 def write_outputs(sources: tuple[Source, ...], output: Path) -> None:
-    topics_dir = output / "topics"
-    topics_dir.mkdir(parents=True, exist_ok=True)
+    # Fetch all configured sections before replacing any bundled files.
+    pages = {}
     index = {"generated_from": BASE_URL, "topics": {}}
 
     for source in sources:
@@ -619,35 +628,34 @@ def write_outputs(sources: tuple[Source, ...], output: Path) -> None:
         extracted = extract(fetch(source.url), source.url)
         extra = ""
         if source.extra_url:
-            try:
-                extra = extract(fetch(source.extra_url), source.extra_url)
-            except Exception as e:  # extra section is best-effort
-                print(f"  warn: skipped extra for {source.topic}: {e}")
+            print(f"  extra: {source.extra_url}")
+            extra = extract(fetch(source.extra_url), source.extra_url)
         filename = f"topics/{source.topic}.md"
-        (output / filename).write_text(
-            render_markdown(source, extracted, extra), encoding="utf-8"
-        )
+        pages[filename] = render_markdown(source, extracted, extra)
         index["topics"][source.topic] = {
             "title": source.title,
             "source_url": source.url,
             "file": filename,
         }
 
+    (output / "topics").mkdir(parents=True, exist_ok=True)
+    for filename, text in pages.items():
+        (output / filename).write_text(text, encoding="utf-8")
     (output / "index.json").write_text(
         json.dumps(index, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     (output / "NOTICE.md").write_text(
         textwrap.dedent(
-            """\
+            f"""\
     # Bundled Python Documentation Snippets
 
     These snippets are generated from the official Python documentation at
-    https://docs.python.org/3/ and trimmed for use inside pythonlings.
+    {BASE_URL} and trimmed for use inside pythonlings.
 
     Python documentation pages are licensed under the Python Software
     Foundation License Version 2. Examples, recipes, and other code in the
     documentation are additionally licensed under the Zero Clause BSD License.
-    See https://docs.python.org/3/copyright.html for details.
+    See {BASE_URL}copyright.html for details.
     """
         ),
         encoding="utf-8",

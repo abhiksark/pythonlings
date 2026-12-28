@@ -1,6 +1,6 @@
 # Dataclasses
 
-Source: https://docs.python.org/3/library/dataclasses.html
+Source: https://docs.python.org/3.9/library/dataclasses.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -46,11 +46,11 @@ def __init__(self, name: str, unit_price: float, quantity_on_hand: int = 0):
 Note that this method is automatically added to the class: it is not
 directly specified in the `InventoryItem` definition shown above.
 
-Added in version 3.7.
+New in version 3.7.
 
 ## More reference
 
-Source: https://docs.python.org/3/tutorial/classes.html#class-and-instance-variables
+Source: https://docs.python.org/3.9/tutorial/classes.html#class-and-instance-variables
 
 Class vs instance variables — the distinction behind dataclass fields.
 
@@ -81,7 +81,7 @@ class Dog:
 ```
 
 As discussed in A Word About Names and Objects, shared data can have possibly surprising
-effects involving mutable objects such as lists and dictionaries.
+effects with involving mutable objects such as lists and dictionaries.
 For example, the tricks list in the following code should not be used as a
 class variable because just a single list would be shared by all Dog
 instances:
@@ -93,4 +93,14 @@ class Dog:
 
     def __init__(self, name):
         self.name = name
+
+    def add_trick(self, trick):
+        self.tricks.append(trick)
+
+>>> d = Dog('Fido')
+>>> e = Dog('Buddy')
+>>> d.add_trick('roll over')
+>>> e.add_trick('play dead')
+>>> d.tricks                # unexpectedly shared by all dogs
+['roll over', 'play dead']
 ```
