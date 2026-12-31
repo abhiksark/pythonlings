@@ -1,3 +1,4 @@
+# checks/classes/classes6.py
 assert slow.brand == "Tesla", (
     f"slow.brand should be 'Tesla', got {slow.brand!r}"
 )
