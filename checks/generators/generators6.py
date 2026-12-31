@@ -1,3 +1,4 @@
+# checks/generators/generators6.py
 assert first_ten == list(range(1, 11)), (
     f"expected [1..10], got {first_ten}"
 )
