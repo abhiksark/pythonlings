@@ -1,6 +1,6 @@
 # Loops
 
-Source: https://docs.python.org/3/tutorial/controlflow.html#for-statements
+Source: https://docs.python.org/3.9/tutorial/controlflow.html#for-statements
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -19,7 +19,7 @@ they appear in the sequence. For example (no pun intended):
 
 ```python
 >>> # Measure some strings:
->>> words = ['cat', 'window', 'defenestrate']
+... words = ['cat', 'window', 'defenestrate']
 >>> for w in words:
 ...     print(w, len(w))
 ...
@@ -33,9 +33,6 @@ be tricky to get right. Instead, it is usually more straight-forward to loop
 over a copy of the collection or to create a new collection:
 
 ```python
-# Create a sample collection
-users = {'Hans': 'active', 'Éléonore': 'inactive', '景太郎': 'active'}
-
 # Strategy:  Iterate over a copy
 for user, status in users.copy().items():
     if status == 'inactive':
@@ -50,7 +47,7 @@ for user, status in users.items():
 
 ## More reference
 
-Source: https://docs.python.org/3/reference/compound_stmts.html#the-for-statement
+Source: https://docs.python.org/3.9/reference/compound_stmts.html#the-for-statement
 
 Formal for-statement syntax and iteration semantics.
 
@@ -60,18 +57,18 @@ The `for` statement is used to iterate over the elements of a sequence
 (such as a string, tuple or list) or other iterable object:
 
 ```python
-for_stmt: "for" target_list "in" starred_expression_list ":" suite
-          ["else" ":" suite]
+for_stmt ::=  "for" target_list "in" expression_list ":" suite
+              ["else" ":" suite]
 ```
 
-The `starred_expression_list` expression is evaluated
-once; it should yield an iterable object. An iterator is
-created for that iterable. The first item provided by the iterator is then
-assigned to the target list using the standard rules for assignments
-(see Assignment statements), and the suite is executed. This repeats for each
-item provided by the iterator. When the iterator is exhausted,
-the suite in the `else` clause,
-if present, is executed, and the loop terminates.
+The expression list is evaluated once; it should yield an iterable object. An
+iterator is created for the result of the `expression_list`. The suite is
+then executed once for each item provided by the iterator, in the order returned
+by the iterator. Each item in turn is assigned to the target list using the
+standard rules for assignments (see Assignment statements), and then the suite is
+executed. When the items are exhausted (which is immediately when the sequence
+is empty or an iterator raises a `StopIteration` exception), the suite in
+the `else` clause, if present, is executed, and the loop terminates.
 
 A `break` statement executed in the first suite terminates the loop
 without executing the `else` clause’s suite. A `continue`
@@ -93,4 +90,4 @@ for i in range(10):
 
 Names in the target list are not deleted when the loop is finished, but if the
 sequence is empty, they will not have been assigned to at all by the loop. Hint:
-the built-in type `range()` represents immutable arithmetic sequences of integers.
+the built-in function `range()` returns an iterator of integers suitable to

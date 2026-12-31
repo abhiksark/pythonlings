@@ -1,6 +1,6 @@
 # Comprehensions
 
-Source: https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions
+Source: https://docs.python.org/3.9/tutorial/datastructures.html#list-comprehensions
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -51,7 +51,7 @@ equal:
 
 ## More reference
 
-Source: https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions
+Source: https://docs.python.org/3.9/tutorial/datastructures.html#nested-list-comprehensions
 
 Nested comprehensions that build lists of lists from multiple loops.
 
@@ -78,7 +78,7 @@ The following list comprehension will transpose rows and columns:
 [[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 ```
 
-As we saw in the previous section, the inner list comprehension is evaluated in
+As we saw in the previous section, the nested listcomp is evaluated in
 the context of the `for` that follows it, so this example is
 equivalent to:
 
@@ -95,4 +95,13 @@ which, in turn, is the same as:
 
 ```python
 >>> transposed = []
+>>> for i in range(4):
+...     # the following 3 lines implement the nested listcomp
+...     transposed_row = []
+...     for row in matrix:
+...         transposed_row.append(row[i])
+...     transposed.append(transposed_row)
+...
+>>> transposed
+[[1, 5, 9], [2, 6, 10], [3, 7, 11], [4, 8, 12]]
 ```

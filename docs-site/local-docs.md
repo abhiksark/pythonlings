@@ -11,7 +11,9 @@ terminal while solving exercises.
 
 ## Source Material
 
-Bundled snippets are generated from the official Python documentation. Licensing
+Bundled snippets use the official [Python 3.9 documentation](https://docs.python.org/3.9/)
+so examples work on the oldest supported Python version. Pressing `O` still
+opens the exercise's configured link to the current documentation. Licensing
 details live in `pythonlings/docs/NOTICE.md`.
 
 ## Refresh Snippets
@@ -22,7 +24,8 @@ Run this from the repository root:
 python scripts/fetch_python_docs.py
 ```
 
-The generated files live under:
+If any configured section cannot be fetched or extracted, the command fails
+and leaves the existing bundle unchanged. The generated files live under:
 
 ```text
 pythonlings/docs/index.json

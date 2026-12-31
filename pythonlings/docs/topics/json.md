@@ -1,6 +1,6 @@
 # JSON
 
-Source: https://docs.python.org/3/library/json.html
+Source: https://docs.python.org/3.9/library/json.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -17,13 +17,7 @@ RFC 7159 (which obsoletes RFC 4627) and by
 ECMA-404,
 is a lightweight data interchange format inspired by
 JavaScript object literal syntax
-(although it is not a strict subset of JavaScript [1] ).
-
-Note
-
-The term “object” in the context of JSON processing in Python can be
-ambiguous. All values in Python are objects. In JSON, an object refers to
-any data wrapped in curly braces, similar to a Python dictionary.
+(although it is not a strict subset of JavaScript 1 ).
 
 Warning
 
@@ -31,7 +25,7 @@ Be cautious when parsing JSON data from untrusted sources. A malicious
 JSON string may cause the decoder to consume considerable CPU and memory
 resources. Limiting the size of data to be parsed is recommended.
 
-This module exposes an API familiar to users of the standard library
+`json` exposes an API familiar to users of the standard library
 `marshal` and `pickle` modules.
 
 Encoding basic Python object hierarchies:
@@ -48,11 +42,16 @@ Encoding basic Python object hierarchies:
 "\\"
 >>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
 {"a": 0, "b": 0, "c": 0}
+>>> from io import StringIO
+>>> io = StringIO()
+>>> json.dump(['streaming API'], io)
+>>> io.getvalue()
+'["streaming API"]'
 ```
 
 ## More reference
 
-Source: https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json
+Source: https://docs.python.org/3.9/tutorial/inputoutput.html#saving-structured-data-with-json
 
 Tutorial on saving and loading structured data as JSON.
 

@@ -1,6 +1,6 @@
 # Enums
 
-Source: https://docs.python.org/3/library/enum.html
+Source: https://docs.python.org/3.9/library/enum.html#creating-an-enum
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -8,89 +8,89 @@ Enums define named constant values that are easier to read than raw literals.
 
 ## Extracted reference
 
-`enum` — Support for enumerations
+Creating an Enum
 
-Added in version 3.4.
-
-Source code: Lib/enum.py
-
-Important
-
-This page contains the API reference information. For tutorial
-information and discussion of more advanced topics, see
-
-- Basic Tutorial
-
-- Advanced Tutorial
-
-- Enum Cookbook
-
-An enumeration:
-
-- is a set of symbolic names (members) bound to unique values
-
-- can be iterated over to return its canonical (i.e. non-alias) members in
-definition order
-
-- uses call syntax to return members by value
-
-- uses index syntax to return members by name
-
-Enumerations are created either by using `class` syntax, or by
-using function-call syntax:
+Enumerations are created using the `class` syntax, which makes them
+easy to read and write. An alternative creation method is described in
+Functional API. To define an enumeration, subclass `Enum` as
+follows:
 
 ```python
 >>> from enum import Enum
-
->>> # class syntax
 >>> class Color(Enum):
 ...     RED = 1
 ...     GREEN = 2
 ...     BLUE = 3
+...
 ```
+
+Note
+
+Enum member values
+
+Member values can be anything: `int`, `str`, etc.. If
+the exact value is unimportant you may use `auto` instances and an
+appropriate value will be chosen for you. Care must be taken if you mix
+`auto` with other values.
+
+Note
+
+Nomenclature
+
+- The class `Color` is an enumeration (or enum)
+
+- The attributes `Color.RED`, `Color.GREEN`, etc., are
+enumeration members (or enum members) and are functionally constants.
+
+- The enum members have names and values (the name of
+`Color.RED` is `RED`, the value of `Color.BLUE` is
+`3`, etc.)
+
+Note
 
 ## More reference
 
-Source: https://docs.python.org/3/library/enum.html#enum.Flag
+Source: https://docs.python.org/3.9/library/enum.html#flag
 
 `Flag` enums combine members with bitwise operators.
 
-class enum.Flag
+Flag
 
-`Flag` is the same as `Enum`, but its members support the bitwise
-operators `&` (AND), `|` (OR), `^` (XOR), and `~` (INVERT);
-the results of those operations are (aliases of) members of the enumeration.
+The last variation is `Flag`. Like `IntFlag`, `Flag`
+members can be combined using the bitwise operators (&, |, ^, ~). Unlike
+`IntFlag`, they cannot be combined with, nor compared against, any
+other `Flag` enumeration, nor `int`. While it is possible to
+specify the values directly it is recommended to use `auto` as the
+value and let `Flag` select an appropriate value.
 
-__contains__(self, value)
+New in version 3.6.
 
-Returns True if value is in self:
+Like `IntFlag`, if a combination of `Flag` members results in no
+flags being set, the boolean evaluation is `False`:
 
 ```python
 >>> from enum import Flag, auto
 >>> class Color(Flag):
 ...     RED = auto()
-...     GREEN = auto()
 ...     BLUE = auto()
+...     GREEN = auto()
 ...
->>> purple = Color.RED | Color.BLUE
->>> white = Color.RED | Color.GREEN | Color.BLUE
->>> Color.GREEN in purple
-False
->>> Color.GREEN in white
-True
->>> purple in white
-True
->>> white in purple
+>>> Color.RED & Color.GREEN
+<Color.0: 0>
+>>> bool(Color.RED & Color.GREEN)
 False
 ```
 
-__iter__(self)
-
-Returns all contained non-alias members:
+Individual flags should have values that are powers of two (1, 2, 4, 8, …),
+while combinations of flags won’t:
 
 ```python
->>> list(Color.RED)
-[<Color.RED: 1>]
->>> list(purple)
-[<Color.RED: 1>, <Color.BLUE: 4>]
+>>> class Color(Flag):
+...     RED = auto()
+...     BLUE = auto()
+...     GREEN = auto()
+...     WHITE = RED | BLUE | GREEN
+...
+>>> Color.WHITE
+<Color.WHITE: 7>
 ```

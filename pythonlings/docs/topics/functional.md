@@ -1,6 +1,6 @@
 # Functional Tools
 
-Source: https://docs.python.org/3/howto/functional.html
+Source: https://docs.python.org/3.9/howto/functional.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -9,6 +9,14 @@ Functional style uses functions, iterators, and transformations as building bloc
 ## Extracted reference
 
 Functional Programming HOWTO
+
+Author
+
+A. M. Kuchling
+
+Release
+
+0.32
 
 In this document, we’ll take a tour of Python’s features suitable for
 implementing programs in a functional style. After an introduction to the
@@ -41,57 +49,53 @@ some way. Smalltalk and Java are object-oriented languages. C++ and Python
 are languages that support object-oriented programming, but don’t force the
 use of object-oriented features.
 
-- Functional programming decomposes a problem into a set of functions.
-Ideally, functions only take inputs and produce outputs, and don’t have any
-internal state that affects the output produced for a given input. Well-known
-functional languages include the ML family (Standard ML, OCaml, and other
-variants) and Haskell.
-
-The designers of some computer languages choose to emphasize one
-
 ## More reference
 
-Source: https://docs.python.org/3/library/itertools.html#itertool-functions
+Source: https://docs.python.org/3.9/library/itertools.html#itertool-functions
 
 itertools building blocks with signatures and usage patterns.
 
-Itertool Functions
+Itertool functions
 
-The following functions all construct and return iterators. Some provide
+The following module functions all construct and return iterators. Some provide
 streams of infinite length, so they should only be accessed by functions or
 loops that truncate the stream.
 
-itertools.accumulate(iterable[, function, *, initial=None])
+`itertools.accumulate`(iterable[, func, *, initial=None])
 
-Make an iterator that returns accumulated sums or accumulated
-results from other binary functions.
+Make an iterator that returns accumulated sums, or accumulated
+results of other binary functions (specified via the optional
+func argument).
 
-The function defaults to addition. The function should accept
-two arguments, an accumulated total and a value from the iterable.
+If func is supplied, it should be a function
+of two arguments. Elements of the input iterable may be any type
+that can be accepted as arguments to func. (For example, with
+the default operation of addition, elements may be any addable
+type including `Decimal` or
+`Fraction`.)
 
-If an initial value is provided, the accumulation will start with
-that value and the output will have one more element than the input
-iterable.
+Usually, the number of elements output matches the input iterable.
+However, if the keyword argument initial is provided, the
+accumulation leads off with the initial value so that the output
+has one more element than the input iterable.
 
 Roughly equivalent to:
 
 ```python
-def accumulate(iterable, function=operator.add, *, initial=None):
+def accumulate(iterable, func=operator.add, *, initial=None):
     'Return running totals'
-    # accumulate([1,2,3,4,5]) → 1 3 6 10 15
-    # accumulate([1,2,3,4,5], initial=100) → 100 101 103 106 110 115
-    # accumulate([1,2,3,4,5], operator.mul) → 1 2 6 24 120
-
-    iterator = iter(iterable)
+    # accumulate([1,2,3,4,5]) --> 1 3 6 10 15
+    # accumulate([1,2,3,4,5], initial=100) --> 100 101 103 106 110 115
+    # accumulate([1,2,3,4,5], operator.mul) --> 1 2 6 24 120
+    it = iter(iterable)
     total = initial
     if initial is None:
         try:
-            total = next(iterator)
+            total = next(it)
         except StopIteration:
             return
-
     yield total
-    for element in iterator:
-        total = function(total, element)
+    for element in it:
+        total = func(total, element)
         yield total
 ```

@@ -30,6 +30,12 @@ def load_snippet(topic: str, source_url: str = "") -> DocSnippet | None:
     if not normalized_source:
         return None
 
+    # Exercise URLs follow the current docs, but the local bundle is pinned.
+    current = "https://docs.python.org/3/"
+    if normalized_source.startswith(current):
+        pinned = index.get("generated_from", current)
+        normalized_source = pinned + normalized_source.removeprefix(current)
+
     for candidate_topic, candidate_entry in index["topics"].items():
         candidate_source = candidate_entry["source_url"]
         if (

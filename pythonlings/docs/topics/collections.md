@@ -1,6 +1,6 @@
 # Collections
 
-Source: https://docs.python.org/3/library/collections.html
+Source: https://docs.python.org/3.9/library/collections.html
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -50,15 +50,11 @@ wrapper around list objects for easier list subclassing
 
 ## More reference
 
-Source: https://docs.python.org/3/library/collections.html#collections.Counter
+Source: https://docs.python.org/3.9/library/collections.html#collections.Counter
 
 `Counter` tallies hashable objects and finds the most common ones.
 
-class collections.Counter(**kwargs)
-
-class collections.Counter(iterable, /, **kwargs)
-
-class collections.Counter(mapping, /, **kwargs)
+class `collections.Counter`([iterable-or-mapping])
 
 A `Counter` is a `dict` subclass for counting hashable objects.
 It is a collection where elements are stored as dictionary keys
@@ -93,4 +89,8 @@ Use `del` to remove it entirely:
 >>> del c['sausage']                        # del actually removes the entry
 ```
 
-Added in version 3.1.
+New in version 3.1.
+
+Changed in version 3.7: As a `dict` subclass, `Counter`
+Inherited the capability to remember insertion order. Math operations
+on Counter objects also preserve order. Results are ordered

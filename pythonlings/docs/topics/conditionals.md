@@ -1,6 +1,6 @@
 # Conditionals
 
-Source: https://docs.python.org/3/tutorial/controlflow.html#if-statements
+Source: https://docs.python.org/3.9/tutorial/controlflow.html#if-statements
 
 This local reference is generated from the official Python documentation and trimmed for pythonlings.
 
@@ -35,51 +35,24 @@ to avoid excessive indentation. An `if` … `elif` …
 `elif` … sequence is a substitute for the `switch` or
 `case` statements found in other languages.
 
-If you’re comparing the same value to several constants, or checking for specific types or
-attributes, you may also find the `match` statement useful. For more
-details see match Statements.
-
 ## More reference
 
-Source: https://docs.python.org/3/tutorial/controlflow.html#match-statements
+Source: https://docs.python.org/3.9/reference/compound_stmts.html#the-if-statement
 
-`match` pattern matching with examples and syntax.
+How Python chooses which branch of an `if` statement to run.
 
-4.7. `match` Statements
+8.1. The `if` statement
 
-A `match` statement takes an expression and compares its value to successive
-patterns given as one or more case blocks. This is superficially
-similar to a switch statement in C, Java or JavaScript (and many
-other languages), but it’s more similar to pattern matching in
-languages like Rust or Haskell. Only the first pattern that matches
-gets executed and it can also extract components (sequence elements
-or object attributes) from the value into variables. If no case matches,
-none of the branches is executed.
-
-The simplest form compares a subject value against one or more literals:
+The `if` statement is used for conditional execution:
 
 ```python
-def http_error(status):
-    match status:
-        case 400:
-            return "Bad request"
-        case 404:
-            return "Not found"
-        case 418:
-            return "I'm a teapot"
-        case _:
-            return "Something's wrong with the internet"
+if_stmt ::=  "if" assignment_expression ":" suite
+             ("elif" assignment_expression ":" suite)*
+             ["else" ":" suite]
 ```
 
-Note the last block: the “variable name” `_` acts as a wildcard and
-never fails to match.
-
-You can combine several literals in a single pattern using `|` (“or”):
-
-```python
-case 401 | 403 | 404:
-    return "Not allowed"
-```
-
-Patterns can look like unpacking assignments, and can be used to bind
-variables:
+It selects exactly one of the suites by evaluating the expressions one by one
+until one is found to be true (see section Boolean operations for the definition of
+true and false); then that suite is executed (and no other part of the
+`if` statement is executed or evaluated). If all expressions are
+false, the suite of the `else` clause, if present, is executed.
