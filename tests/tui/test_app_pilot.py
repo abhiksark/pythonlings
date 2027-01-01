@@ -5,6 +5,7 @@ import asyncio
 import shutil
 import threading
 import webbrowser
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ from pythonlings.app import PythonlingsApp
 from pythonlings.core.exercise import Exercise, RunResult
 from pythonlings.core.reset import original_path
 from pythonlings.core.state import State
+from pythonlings.core.state import load as load_state
 from pythonlings.core.state import save as save_state
 from pythonlings.screens import track as track_module
 from pythonlings.screens.docs import DocsScreen
@@ -589,6 +591,7 @@ async def test_instant_advance_updates_resume_to_next_exercise(
         assert track.current == "a2"
         assert app.state.last_topic == "alpha"
         assert app.state.last_exercise == "a2"
+        assert load_state(work) == app.state
 
 
 @pytest.mark.asyncio
@@ -684,33 +687,62 @@ async def test_failed_run_shows_progressive_nudge(tmp_path: Path) -> None:
         assert "alpha one" in track.query_one(OutputPanel).renderable_text()
 
 
+@asynccontextmanager
+async def _hold_verification(
+    track: TrackScreen, monkeypatch: pytest.MonkeyPatch, text: str
+):
+    """Deliver a real check result only after the test has moved on."""
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    release = threading.Event()
+    delivered = asyncio.Event()
+    run = track_module.run_exercise
+    apply = track._apply_result
+    held = None
+
+    def controlled_run(exercise):
+        nonlocal held
+        result = run(exercise)
+        if held is None:
+            held = result
+            loop.call_soon_threadsafe(started.set)
+            assert release.wait(timeout=10)
+        return result
+
+    def observe(exercise, result, checked_text, run_id):
+        apply(exercise, result, checked_text, run_id)
+        if result is held:
+            delivered.set()
+
+    monkeypatch.setattr(track_module, "run_exercise", controlled_run)
+    monkeypatch.setattr(track, "_apply_result", observe)
+    monkeypatch.setattr(track_module, "_DEBOUNCE_SECONDS", 60)
+    track.query_one("#code", TextArea).text = text
+    track._flush_and_run()
+    try:
+        await asyncio.wait_for(started.wait(), 5)
+        yield
+    finally:
+        release.set()
+    # Cancelled Textual workers can leave the worker pool before their
+    # threads finish. Wait for the actual callback, not just an idle pool.
+    await asyncio.wait_for(delivered.wait(), 5)
+
+
 @pytest.mark.asyncio
 async def test_inflight_pass_does_not_check_new_editor_text(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    started, release = threading.Event(), threading.Event()
-
-    def delayed_pass(exercise):
-        started.set()
-        assert release.wait(timeout=5)
-        return RunResult(False, 0, "ok", "", 0.1, False)
-
     app = PythonlingsApp(root=_work_copy(tmp_path), start_topic="alpha")
     async with app.run_test() as pilot:
         await _settle(pilot)
         track = app.screen
-        editor = track.query_one("#code", TextArea)
-        monkeypatch.setattr(track_module, "run_exercise", delayed_pass)
-        monkeypatch.setattr(track_module, "_DEBOUNCE_SECONDS", 60)
-        editor.text = "# I AM NOT DONE\nx = 1\n"
-        track._flush_and_run()
-        try:
-            assert await asyncio.to_thread(started.wait, 5)
+        checked = "# I AM NOT DONE\nx = 1\n"
+        async with _hold_verification(track, monkeypatch, checked):
+            editor = track.query_one("#code", TextArea)
             editor.text = "# I AM NOT DONE\nx = 99\n"
             await pilot.pause()
-        finally:
-            release.set()
-        await _settle(pilot)
+
         assert track._advance_timer is None
         assert track.current == "a1"
         assert "a1" not in app.state.completed
@@ -736,44 +768,97 @@ async def test_marker_in_string_does_not_start_countdown(
 
 
 @pytest.mark.asyncio
-async def test_cancelled_old_pass_cannot_replace_a_newer_failure(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    ("older", "newer", "status"),
+    [
+        ("# I AM NOT DONE\nx = 1\n", "x = 99\n", "Not passing yet"),
+        ("x = 1\n", "x = 99\n", "Not passing yet"),
+        ("x = 99\n", "# I AM NOT DONE\nx = 1\n", "Checks pass"),
+    ],
+    ids=["late-countdown", "late-completion", "late-failure"],
+)
+async def test_cancelled_run_cannot_replace_a_newer_result(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    older: str,
+    newer: str,
+    status: str,
 ) -> None:
-    started, release = threading.Event(), threading.Event()
-
-    def controlled_run(exercise):
-        if exercise.path.read_text(encoding="utf-8").endswith("x = 1\n"):
-            started.set()
-            assert release.wait(timeout=5)
-            return RunResult(False, 0, "ok", "", 0.1, False)
-        return RunResult(False, 1, "", "expected x = 1", 0.1, False)
-
-    app = PythonlingsApp(root=_work_copy(tmp_path), start_topic="alpha")
+    work = _work_copy(tmp_path)
+    app = PythonlingsApp(root=work, start_topic="alpha")
     async with app.run_test() as pilot:
         await _settle(pilot)
         track = app.screen
-        editor = track.query_one("#code", TextArea)
-        monkeypatch.setattr(track_module, "run_exercise", controlled_run)
-        monkeypatch.setattr(track_module, "_DEBOUNCE_SECONDS", 60)
-        checked = "# I AM NOT DONE\nx = 1\n"
-        editor.text = checked
-        track._flush_and_run()
-        try:
-            assert await asyncio.to_thread(started.wait, 5)
-            editor.text = "# I AM NOT DONE\nx = 99\n"
+        panel = track.query_one(OutputPanel)
+        monkeypatch.setattr(track_module, "_AUTO_ADVANCE_SECONDS", 60)
+        async with _hold_verification(track, monkeypatch, older):
+            editor = track.query_one("#code", TextArea)
+            editor.text = newer
             track._flush_and_run()
             await _settle(pilot)
-            assert "expected x = 1" in (
-                track.query_one(OutputPanel).renderable_text()
-            )
-            editor.text = checked
+            assert status in panel.renderable_text()
+            # Same exercise and same text again. Only the run ID can tell
+            # that the delayed result no longer belongs to this edit.
+            editor.text = older
             await pilot.pause()
-        finally:
-            release.set()
-        await _settle(pilot)
+            output = panel.renderable_text()
+
+        assert status in output
+        assert panel.renderable_text() == output
         assert track._advance_timer is None
         assert track.current == "a1"
-        assert "a1" not in app.state.completed
+        expected = State(
+            seen_intro=True, last_topic="alpha", last_exercise="a1"
+        )
+        assert app.state == load_state(work) == expected
+
+
+@pytest.mark.asyncio
+async def test_pass_after_popping_track_does_not_change_progress(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = _work_copy(tmp_path)
+    app = PythonlingsApp(root=work, start_topic="alpha")
+    async with app.run_test() as pilot:
+        await _settle(pilot)
+        track = app.screen
+        async with _hold_verification(track, monkeypatch, "x = 1\n"):
+            await pilot.press("f4")
+            await pilot.pause()
+            assert not track.is_attached
+
+        assert isinstance(app.screen, TopicPickerScreen)
+        expected = State(
+            seen_intro=True, last_topic="alpha", last_exercise="a1"
+        )
+        assert app.state == load_state(work) == expected
+
+
+@pytest.mark.asyncio
+async def test_late_failure_cannot_replace_the_next_exercise(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = _work_copy(tmp_path)
+    app = PythonlingsApp(root=work, start_topic="alpha")
+    async with app.run_test() as pilot:
+        await _settle(pilot)
+        track = app.screen
+        async with _hold_verification(track, monkeypatch, "x = 99\n"):
+            track.query_one("#code", TextArea).text = "x = 1\n"
+            track._flush_and_run()
+            await _settle(pilot)
+            assert track.current == "a2"
+            output = track.query_one(OutputPanel).renderable_text()
+
+        assert track.query_one(OutputPanel).renderable_text() == output
+        assert track.current == "a2"
+        expected = State(
+            completed={"a1"},
+            seen_intro=True,
+            last_topic="alpha",
+            last_exercise="a2",
+        )
+        assert app.state == load_state(work) == expected
 
 
 @pytest.mark.asyncio
