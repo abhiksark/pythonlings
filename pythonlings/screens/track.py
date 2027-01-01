@@ -213,19 +213,15 @@ class TrackScreen(Screen[None]):
         run_id = self._run_id
         completed, total = self._progress_counts()
         self.query_one(OutputPanel).render_running(ex, completed, total)
-        self.run_worker(
-            lambda: self._run_blocking(ex, checked_text, run_id),
-            exclusive=True,
-            thread=True,
-        )
+        # Capture the app while this screen is attached. A check can finish
+        # after F4, when the worker can no longer look up self.app.
+        app = self.app
 
-    def _run_blocking(
-        self, exercise: Exercise, checked_text: str, run_id: int
-    ) -> None:
-        result = run_exercise(exercise)
-        self.app.call_from_thread(
-            self._apply_result, exercise, result, checked_text, run_id
-        )
+        def verify() -> None:
+            result = run_exercise(ex)
+            app.call_later(self._apply_result, ex, result, checked_text, run_id)
+
+        self.run_worker(verify, exclusive=True, thread=True)
 
     def _apply_result(
         self,
