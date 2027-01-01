@@ -1,7 +1,10 @@
+# checks/regex/regex10.py
 assert match is not None, "pattern should match the log line"
 assert level == "ERROR", f"level should be 'ERROR', got {level!r}"
 assert logger == "db.engine", f"logger should be 'db.engine', got {logger!r}"
-assert message == "connection refused", f"message should be 'connection refused', got {message!r}"
+assert message == "connection refused", (
+    f"message should be 'connection refused', got {message!r}"
+)
 
 m2 = re.search(pattern, "[WARNING] app.server: disk usage at 90%")
 assert m2 is not None, "pattern should match a WARNING line"
