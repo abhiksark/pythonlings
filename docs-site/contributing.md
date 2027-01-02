@@ -52,3 +52,6 @@ info.toml
 
 Keep exercise names stable and mirrored. Use topic-plus-number names such as
 `variables1.py`, `collections10.py`, and `oop_advanced12.py`.
+## Adding a curriculum exercise
+
+See the [curriculum contribution guide](curriculum-contribution-guide.md) for a worked example covering the exercise, check, and solution files, the `info.toml` registry entry, and the verification commands to run before opening a pull request against `dev`.
