@@ -1,0 +1,81 @@
+name: Bug report
+description: Report a defect in the CLI, TUI, checks, or curriculum
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Please check the existing issues first
+        to avoid duplicates, and do not report security vulnerabilities
+        here — see SECURITY.md for private reporting.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands or actions, starting from a clean state if possible.
+      placeholder: |
+        1. Run `pythonlings run variables1`
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error message or traceback, if any.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: pythonlings-version
+    attributes:
+      label: Pythonlings version
+      description: Output of `pythonlings --version`, or the commit if running from source.
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      description: Output of `python --version`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Ubuntu 24.04, macOS 15, Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Install method
+      options:
+        - pipx
+        - uv tool / uvx
+        - pip
+        - From source (git clone)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Screenshots, logs, or anything else that helps.

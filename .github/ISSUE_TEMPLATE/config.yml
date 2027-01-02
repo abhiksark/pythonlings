@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://github.com/abhiksark/pythonlings/discussions
+    about: Ask questions and get help with exercises in GitHub Discussions.
+  - name: Exercise proposals
+    url: https://github.com/abhiksark/pythonlings/discussions
+    about: Propose a new exercise or topic as a discussion before opening an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/abhiksark/pythonlings/security/policy
+    about: Please report security vulnerabilities privately, not as a public issue.
