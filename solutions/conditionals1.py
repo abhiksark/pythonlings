@@ -1,2 +1,10 @@
-from solutions._answers import apply
-apply(__file__, globals())
+# solutions/conditionals1.py
+is_sunny = True
+message = ""
+if is_sunny:
+    message = "Let's go outside!"
+
+
+
+
+
